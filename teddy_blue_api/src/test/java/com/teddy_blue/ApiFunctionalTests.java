@@ -76,6 +76,30 @@ class ApiFunctionalTests extends BaseMvcTests {
     }
 
     @Test
+    void memberCanPublishWithoutPhotoThenAddOne() throws Exception {
+	Member member = newMember();
+	mvc.perform(annonceForm(multipart("/annonces"), "Sans photo", member.id())
+		.header("Authorization", member.bearer())).andExpect(status().isOk());
+	long id = jdbc.queryForObject("select id from t_annonces where title = 'Sans photo'", Long.class);
+	mvc.perform(get("/annonces/" + id)).andExpect(status().isOk())
+		.andExpect(jsonPath("$.photoLink").isEmpty());
+	mvc.perform(annonceForm(multipart(HttpMethod.PATCH, "/annonces/update/" + id).file(photo()), "Avec photo",
+		member.id()).header("Authorization", member.bearer())).andExpect(status().is2xxSuccessful());
+	assertTrue(Files.exists(UPLOADS.resolve(photoOf(id))));
+    }
+
+    @Test
+    void updateWithoutNewPhotoKeepsTheOldOne() throws Exception {
+	Member member = newMember();
+	long id = newAnnonce(member, "Photo gardee");
+	String before = photoOf(id);
+	mvc.perform(annonceForm(multipart(HttpMethod.PATCH, "/annonces/update/" + id), "Photo gardee", member.id())
+		.header("Authorization", member.bearer())).andExpect(status().is2xxSuccessful());
+	assertEquals(before, photoOf(id));
+	assertTrue(Files.exists(UPLOADS.resolve(before)));
+    }
+
+    @Test
     void ownerCanUpdateAnnonceAndPhoto() throws Exception {
 	Member member = newMember();
 	long id = newAnnonce(member, "Avant");

@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -52,8 +51,8 @@ class FileStorage {
 	String fullName = String.format("%s.%s", baseName,
 		TYPES.get(contentType));
 	Path target = uploadPath.resolve(fullName);
-	try (InputStream in = file.getInputStream()) {
-	    Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+	try {
+	    Files.write(target, PhotoCleaner.clean(file.getBytes(), TYPES.get(contentType)));
 	    return fullName;
 	} catch (IOException ex) {
 	    throw new RuntimeException(ex);

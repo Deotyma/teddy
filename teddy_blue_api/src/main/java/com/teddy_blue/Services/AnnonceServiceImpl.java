@@ -82,10 +82,9 @@ public class AnnonceServiceImpl implements AnnonceService {
 	Annonce entity = new Annonce();
         entity.setTitle(inputs.getTitle());
         entity.setTextAnnonce(inputs.getTextAnnonce());
-        MultipartFile file = inputs.getPhotoLink();
-        String baseName = UUID.randomUUID().toString();
-        String fileName = fileStorage.store(file, baseName);
-        entity.setPhotoLink(fileName);
+        if (hasPhoto(inputs.getPhotoLink())) {
+            entity.setPhotoLink(fileStorage.store(inputs.getPhotoLink(), UUID.randomUUID().toString()));
+        }
         
         // Set Locality
         Locality locality = localityService.findByZipCodeAndCityCode(inputs.getZipCode(), inputs.getCityCode().toLowerCase())
@@ -135,7 +134,7 @@ public class AnnonceServiceImpl implements AnnonceService {
             checkOwner(entity, currentUserId);
             entity.setTitle(inputs.getTitle());
             entity.setTextAnnonce(inputs.getTextAnnonce());
-	    if ((inputs.getPhotoLink() != null)) {
+	    if (hasPhoto(inputs.getPhotoLink())) {
                 String original = entity.getPhotoLink();
                 String baseName = UUID.randomUUID().toString();
                 String newFullName = fileStorage.replace(inputs.getPhotoLink(), baseName, original);
@@ -210,6 +209,11 @@ public class AnnonceServiceImpl implements AnnonceService {
     @Override
     public void deletePhotosOfUser(Long userId) {
         annonceRepository.findByUserId(userId).forEach(annonce -> fileStorage.delete(annonce.getPhotoLink()));
+    }
+
+    /** La photo est facultative : le formulaire peut ne rien envoyer. */
+    private static boolean hasPhoto(MultipartFile photo) {
+        return (photo != null) && !photo.isEmpty();
     }
 
     private static void checkOwner(Annonce annonce, Long currentUserId) {

@@ -21,7 +21,7 @@ public class MimeTypeValidator
     @Override
     public boolean isValid(MultipartFile file,
 	    ConstraintValidatorContext context) {
-	if (file == null) {
+	if ((file == null) || file.isEmpty()) {
 	    return true;
 	}
 	String contentType = file.getContentType();
