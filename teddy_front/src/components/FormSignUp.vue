@@ -59,13 +59,10 @@ const SignUpUser = async () => {
 
         try {
             const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/register`, user);
-            console.log("Les données sont valides et l'utilisateur a été créé :", response.data);
         } catch (error) {
             console.error("Erreur lors de la création de l'utilisateur :", error.response ? error.response.data : error.message);
         }
     } else {
-        console.log("Des erreurs de validation sont présentes", v$.value);
-        console.log("Données saisies :", inputs);
     }
 }
 
