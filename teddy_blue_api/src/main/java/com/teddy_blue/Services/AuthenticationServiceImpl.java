@@ -1,6 +1,7 @@
 package com.teddy_blue.Services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -32,9 +33,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
     
     @Override
-    public AuthenticationResponse register(RegisterRequest request) throws Exception {
+    public AuthenticationResponse register(RegisterRequest request) {
 	    if (userRepository.existsByEmail(request.getEmail())) {
-	        throw new Exception("L'email est déjà utilisé.");
+	        throw new DataIntegrityViolationException("L'email est déjà utilisé.");
 	    }
 
 	    User newUser = new User();

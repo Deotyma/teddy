@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,6 +23,7 @@ import com.teddy_blue.Repositories.AnnonceRepository;
 import com.teddy_blue.Repositories.CategoryRepository;
 import com.teddy_blue.Repositories.SharingMethodRepository;
 import com.teddy_blue.Repositories.UserRepository;
+import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
 import com.teddy_blue.dtos.AnnonceUpdate;
@@ -63,7 +65,6 @@ public class AnnonceServiceImpl implements AnnonceService {
         
         if (annonce.getUser() != null) {
             item.setUserId(annonce.getUser().getId());
-            item.setUserEmail(annonce.getUser().getEmail()); // Assuming User has getEmail method
         }
         if (annonce.getCategory() != null) {
             item.setCategoryId(annonce.getCategory().getId());
@@ -77,7 +78,7 @@ public class AnnonceServiceImpl implements AnnonceService {
     }
 
     @Override
-    public void createAnnonce(AnnonceCreate inputs) {
+    public void createAnnonce(AnnonceCreate inputs, Long currentUserId) {
 	Annonce entity = new Annonce();
         entity.setTitle(inputs.getTitle());
         entity.setTextAnnonce(inputs.getTextAnnonce());
@@ -92,7 +93,7 @@ public class AnnonceServiceImpl implements AnnonceService {
             entity.setLocality(locality);
 
         // Set User
-        User user = userRepository.findById(inputs.getUserId())
+        User user = userRepository.findById(currentUserId)
             .orElseThrow(() -> new EntityNotFoundException("User not found"));
         entity.setUser(user);
 
@@ -126,11 +127,12 @@ public class AnnonceServiceImpl implements AnnonceService {
 
     @Transactional
     @Override
-    public void updateAnnonce(Long id, AnnonceUpdate inputs) {
+    public void updateAnnonce(Long id, AnnonceUpdate inputs, Long currentUserId) {
         @SuppressWarnings("null")
         Optional<Annonce> annonceOpt = annonceRepository.findById(id);
         if (annonceOpt.isPresent()) {
             Annonce entity = annonceOpt.get();
+            checkOwner(entity, currentUserId);
             entity.setTitle(inputs.getTitle());
             entity.setTextAnnonce(inputs.getTextAnnonce());
 	    if ((inputs.getPhotoLink() != null)) {
@@ -144,10 +146,6 @@ public class AnnonceServiceImpl implements AnnonceService {
 		        .orElseThrow(() -> new EntityNotFoundException("Localité introuvable pour les codes fournis."));
 		    entity.setLocality(locality);
 
-	        // Set User
-	        User user = userRepository.findById(inputs.getUserId())
-	            .orElseThrow(() -> new EntityNotFoundException("User not found"));
-	        entity.setUser(user);
 
 	        // Set SharingMethod
 	        SharingMethod sharingMethod = sharingMethodRepository.findById(inputs.getSharingMethodId())
@@ -169,11 +167,12 @@ public class AnnonceServiceImpl implements AnnonceService {
 
     @Transactional
     @Override
-    public void deleteAnnonce(Long id) {
+    public void deleteAnnonce(Long id, Long currentUserId) {
         @SuppressWarnings("null")
         Optional<Annonce> annonceOpt = annonceRepository.findById(id);
         if (annonceOpt.isPresent()) {
             Annonce entity = annonceOpt.get();
+            checkOwner(entity, currentUserId);
             String fullName = entity.getPhotoLink();
             annonceRepository.delete(entity);
             fileStorage.delete(fullName);
@@ -200,5 +199,22 @@ public class AnnonceServiceImpl implements AnnonceService {
                    .map(this::convertToAnnonceItem)
                    .collect(Collectors.toList());
     }
-}
 
+    @Override
+    public AnnonceContact getContact(Long id) {
+        User owner = annonceRepository.findById(id).map(Annonce::getUser)
+                .orElseThrow(() -> new EntityNotFoundException("Annonce with ID " + id + " not found"));
+        return new AnnonceContact(owner.getEmail());
+    }
+
+    @Override
+    public void deletePhotosOfUser(Long userId) {
+        annonceRepository.findByUserId(userId).forEach(annonce -> fileStorage.delete(annonce.getPhotoLink()));
+    }
+
+    private static void checkOwner(Annonce annonce, Long currentUserId) {
+        if ((annonce.getUser() == null) || !annonce.getUser().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("Seul l'auteur peut changer cette annonce.");
+        }
+    }
+}

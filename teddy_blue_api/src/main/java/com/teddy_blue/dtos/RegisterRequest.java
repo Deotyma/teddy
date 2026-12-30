@@ -1,11 +1,29 @@
 package com.teddy_blue.dtos;
 
+import com.teddy_blue.dtos.validators.StrongPassword;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 public class RegisterRequest {
     
+    @NotBlank
+    @Size(max = 100)
     private String firstName;
+    @NotBlank
+    @Size(max = 100)
     private String lastName;
+    @NotBlank
+    @Size(max = 50)
     private String nickName;
+    @NotBlank
+    @Email
+    @Size(max = 100)
     private String email;
+    @NotNull
+    @StrongPassword
     private String password;
     
     public RegisterRequest() {

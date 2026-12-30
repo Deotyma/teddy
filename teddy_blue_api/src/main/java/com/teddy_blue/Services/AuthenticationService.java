@@ -5,7 +5,7 @@ import com.teddy_blue.dtos.AuthenticationResponse;
 import com.teddy_blue.dtos.RegisterRequest;
 
 public interface AuthenticationService {
-    AuthenticationResponse register(RegisterRequest request) throws Exception;
+    AuthenticationResponse register(RegisterRequest request);
 
     AuthenticationResponse authenticate(AuthenticationRequest request);
 }

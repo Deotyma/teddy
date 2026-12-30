@@ -11,7 +11,6 @@ public class AnnonceItem {
     private LocalDate dateAdded;
     private Long localityId;
     private Long userId;
-    private String userEmail; 
     private Long categoryId;
     private String categoryName;
     private Long sharingMethodId;
@@ -66,14 +65,6 @@ public class AnnonceItem {
 
     public void setUserId(Long userId) {
         this.userId = userId;
-    }
-
-    public String getUserEmail() {
-        return userEmail;
-    }
-
-    public void setUserEmail(String userEmail) {
-        this.userEmail = userEmail;
     }
 
     public Long getCategoryId() {

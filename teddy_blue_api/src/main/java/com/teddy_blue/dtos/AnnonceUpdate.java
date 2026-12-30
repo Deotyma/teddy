@@ -35,10 +35,6 @@ public class AnnonceUpdate {
         private String cityCode;
        
         
-        @NotNull
-        @Positive
-        private Long userId; 
-
         @Nullable
         @Positive
         private Long sharingMethodId;
@@ -72,14 +68,6 @@ public class AnnonceUpdate {
 
         public void setPhotoLink(MultipartFile photoLink) {
             this.photoLink = photoLink;
-        }
-
-        public Long getUserId() {
-            return userId;
-        }
-
-        public void setUserId(Long userId) {
-            this.userId = userId;
         }
 
         public Long getSharingMethodId() {

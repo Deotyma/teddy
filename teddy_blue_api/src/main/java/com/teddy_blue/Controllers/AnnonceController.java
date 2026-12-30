@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.teddy_blue.Entities.User;
 import com.teddy_blue.Services.AnnonceService;
+import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
 import com.teddy_blue.dtos.AnnonceUpdate;
@@ -35,8 +38,8 @@ public class AnnonceController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> createAnnonce(@ModelAttribute @Valid  AnnonceCreate annonceCreate) {
-        annonceService.createAnnonce(annonceCreate);
+    public ResponseEntity<Void> createAnnonce(@AuthenticationPrincipal User user, @ModelAttribute @Valid AnnonceCreate annonceCreate) {
+        annonceService.createAnnonce(annonceCreate, user.getId());
         return ResponseEntity.ok().build();
     }
 
@@ -51,6 +54,12 @@ public class AnnonceController {
         return ResponseEntity.ok(annonceService.getAllAnnonces());
     }
     
+    /** Reserve aux membres : l'e-mail n'apparait plus dans les annonces publiques. */
+    @GetMapping("/{id}/contact")
+    public AnnonceContact getContact(@PathVariable Long id) {
+        return annonceService.getContact(id);
+    }
+
     @GetMapping("/by-user/{userId}")
     public ResponseEntity<List<AnnonceItem>> getAnnoncesByUserId(@PathVariable Long userId) {
         List<AnnonceItem> annonces = annonceService.getAnnoncesByUserId(userId);
@@ -65,14 +74,14 @@ public class AnnonceController {
 
     @PatchMapping("/update/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ResponseEntity<Void> updateAnnonce(@PathVariable Long id, @ModelAttribute @Valid AnnonceUpdate inputs) {
-	annonceService.updateAnnonce(id, inputs);
+    public ResponseEntity<Void> updateAnnonce(@AuthenticationPrincipal User user, @PathVariable Long id, @ModelAttribute @Valid AnnonceUpdate inputs) {
+	annonceService.updateAnnonce(id, inputs, user.getId());
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteAnnonce(@PathVariable Long id) {
-        annonceService.deleteAnnonce(id);
+    public ResponseEntity<Void> deleteAnnonce(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        annonceService.deleteAnnonce(id, user.getId());
         return ResponseEntity.ok().build();
     }
 

@@ -36,9 +36,6 @@ public class AnnonceCreate {
     @NotNull
     private String cityCode;
     
-    @NotNull
-    @Positive
-    private Long userId; 
     
     @NotNull
     @Positive
@@ -69,14 +66,6 @@ public class AnnonceCreate {
         this.textAnnonce = textAnnonce;
     }
 
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 
     public Long getSharingMethodId() {
         return sharingMethodId;
