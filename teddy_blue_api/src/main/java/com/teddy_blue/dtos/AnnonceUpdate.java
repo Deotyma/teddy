@@ -1,7 +1,7 @@
 package com.teddy_blue.dtos;
 
 import org.springframework.http.MediaType;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.teddy_blue.dtos.validators.FileSize;
