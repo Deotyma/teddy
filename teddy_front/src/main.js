@@ -6,14 +6,9 @@ import axios from './plugins/axios';
 
 const app = createApp(App)
 
-window.navigateToAnnonce = id => {
-    router.push({ name: 'annonceDetail', params: { id } });
-};
-
 app.use(router)
 app.use(axios);
 app.use(i18n)
 
 app.mount('#app')
 
-console.log(import.meta.env.VITE_API_BASE_URL);

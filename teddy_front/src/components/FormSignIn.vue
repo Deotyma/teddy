@@ -38,14 +38,11 @@
                 const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/authenticate`, user);
                 localStorage.setItem('accessToken', response.data.accessToken);
                 localStorage.setItem('userId', response.data.userId);
-                console.log("Les données sont valides et l'utilisateur a été connecté:", response.data);
                 router.push({ name: 'user', params: { id: response.data.userId } });
             } catch (error) {
                 console.error("Erreur lors de l'authentication de l'utilisateur :", error.response ? error.response.data : error.message);
             }
         } else {
-            console.log("Des erreurs de authentication sont présentes", v$.value);
-            console.log("Données saisies :", inputs);
         }
     }
 

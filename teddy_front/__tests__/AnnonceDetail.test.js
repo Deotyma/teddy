@@ -39,7 +39,6 @@ const mockAnnonceData = {
   sharingMethodName: 'Sharing Method',
   textAnnonce: 'Description',
   photoLink: 'test.jpg',
-  userEmail: 'test@example.com',
 };
 
 const mockAxiosGet = () => {
@@ -93,13 +92,31 @@ describe('AnnonceDetail', () => {
     expect(wrapper.find('img').attributes('src')).toBe(`${process.env.VITE_IMG_BASE_URL}/${mockAnnonceData.photoLink}`);
   });
 
-  test('should display userEmail, correctly', async () => {
+  test('should not display any email to a visitor, and ask to sign in', async () => {
     mockAxiosGet();
 
     const wrapper = await mountComponent();
     await flushPromises();
-    
-    expect(wrapper.find('a.btn-secondary').attributes('href')).toBe(`mailto:${mockAnnonceData.userEmail}`);
+    const push = jest.spyOn(router, 'push').mockResolvedValue();
+
+    expect(wrapper.html()).not.toContain('mailto:');
+    await wrapper.find('button.contact').trigger('click');
+
+    expect(push).toHaveBeenCalledWith({ name: 'authenticate' });
+    push.mockRestore();
+  });
+
+  test('should display the email to a member who asks for it', async () => {
+    localStorage.setItem('accessToken', 'jeton');
+    mockAxiosGet();
+
+    const wrapper = await mountComponent();
+    await flushPromises();
+    axios.get.mockResolvedValueOnce({ data: { email: 'test@example.com' } });
+    await wrapper.find('button.contact').trigger('click');
+    await flushPromises();
+
+    expect(axios.get.mock.calls.at(-1)[0]).toContain('/annonces/14/contact');
+    expect(wrapper.find('a.btn-secondary').attributes('href')).toBe('mailto:test@example.com');
   });
 });
-

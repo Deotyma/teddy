@@ -1,7 +1,7 @@
 package com.teddy_blue.dtos;
 
 import org.springframework.http.MediaType;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.teddy_blue.dtos.validators.FileSize;
@@ -35,10 +35,6 @@ public class AnnonceUpdate {
         private String cityCode;
        
         
-        @NotNull
-        @Positive
-        private Long userId; 
-
         @Nullable
         @Positive
         private Long sharingMethodId;
@@ -72,14 +68,6 @@ public class AnnonceUpdate {
 
         public void setPhotoLink(MultipartFile photoLink) {
             this.photoLink = photoLink;
-        }
-
-        public Long getUserId() {
-            return userId;
-        }
-
-        public void setUserId(Long userId) {
-            this.userId = userId;
         }
 
         public Long getSharingMethodId() {

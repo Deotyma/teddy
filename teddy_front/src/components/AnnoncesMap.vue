@@ -1,12 +1,27 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
+import { useRouter } from 'vue-router';
 import "leaflet/dist/leaflet.css";
 import * as L from 'leaflet';
 import favicon from '../assets/favicon-32x32.png';
 
-function navigateToAnnonce(id) {
-    router.push({ name: 'annonceDetail', params: { id: id } });
+const router = useRouter();
+
+// Le titre vient d'un membre : on l'ajoute comme texte, jamais comme HTML.
+function popupContent(annonce) {
+    const content = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = annonce.title;
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'Voir les détails';
+    link.addEventListener('click', (event) => {
+        event.preventDefault();
+        router.push({ name: 'annonceDetail', params: { id: annonce.id } });
+    });
+    content.append(title, link);
+    return content;
 }
 
 const initialMap = ref(null);
@@ -28,15 +43,9 @@ const fetchAnnonceData = async () => {
                 const localityResponse = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/${annonce.localityId}`);
                 const locality = localityResponse.data;
 
-                const popupContent = `
-            <div>
-                <h4>${annonce.title}</h4>
-                <a href="#" onclick="navigateToAnnonce(${annonce.id})">Voir les détails</a>
-            </div>
-        `;
 
                 const marker = L.marker([locality.latitude, locality.longitude], { icon: myIcon })
-                    .bindPopup(popupContent);
+                    .bindPopup(popupContent(annonce));
                 
                 initialMap.value.addLayer(marker);
             }

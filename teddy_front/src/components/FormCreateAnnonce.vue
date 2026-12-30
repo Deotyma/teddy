@@ -18,13 +18,11 @@ const inputs = reactive({
 const userId = localStorage.getItem('userId');
 
 function getToken() {
-    console.log(localStorage.getItem('accessToken')); 
     return localStorage.getItem('accessToken');
 }
 
 const createAnnonce = async () => {
     const token = getToken(); 
-    console.log("token de createAnnonce: ", token); 
     if (!token) {
         console.error('No token found');
         return;
@@ -49,7 +47,6 @@ const createAnnonce = async () => {
                 Authorization: `Bearer ${token}`
             },
         });
-        console.log('Annonce created:', response.data);
     } catch (error) {
         console.error('Error creating annonce:', error);
     }
@@ -112,7 +109,6 @@ const fetchLocationInfo = async (zipCode) => {
     if (zipCode) {
         try {
             const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/search?zipCode=${zipCode}`);
-            console.log('API response:', response.data);
             if (response.data && response.data.length > 0) {
                 suggestions.value = response.data;
             } else {

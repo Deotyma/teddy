@@ -72,7 +72,6 @@ const updateAnnonce = async () => {
                 Authorization: `Bearer ${token}`
             },
         });
-        console.log('Annonce updated:', response.data);
     } catch (error) {
         console.error('Error updating annonce:', error.response ? error.response.data : error);
     }
@@ -119,7 +118,6 @@ const fetchLocationInfo = async (zipCode) => {
     if (zipCode) {
         try {
             const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/search?zipCode=${zipCode}`);
-            console.log('API response:', response.data);
             if (response.data && response.data.length > 0) {
                 suggestions.value = response.data;
             } else {

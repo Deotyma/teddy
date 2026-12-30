@@ -8,7 +8,6 @@
     const user = ref({});
 
     function getToken() {
-        console.log(localStorage.getItem('accessToken')); 
         return localStorage.getItem('accessToken');
     }
 

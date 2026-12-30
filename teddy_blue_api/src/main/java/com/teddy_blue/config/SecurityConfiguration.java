@@ -4,23 +4,31 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 
 import com.teddy_blue.Entities.Role;
+
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 @EnableWebSecurity
 @Import(LogoutConfig.class)
 public class SecurityConfiguration {
     
-    private static final String[] WHITE_LIST_URL = {"/annonces","/annonces/lastest","/annonces/{id}", "/auth/register", "/auth/authenticate","/localities/**", "/"};
+    /** Pages que tout visiteur peut lire. Toute ecriture demande un compte. */
+    private static final String[] PUBLIC_GET = { "/annonces", "/annonces/lastest", "/annonces/{id}", "/localities/**", "/" };
+    private static final String[] PUBLIC_POST = { "/auth/register", "/auth/authenticate" };
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final LogoutHandler logoutHandler;
@@ -34,16 +42,16 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers(WHITE_LIST_URL).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/users/**").hasAuthority(Role.USER.name())
-                        .requestMatchers(HttpMethod.POST, "/annonces/**").hasAuthority(Role.USER.name())
-                        .requestMatchers(HttpMethod.GET, "/annonces/by-user/**").hasAuthority(Role.USER.name())
-                        .requestMatchers(HttpMethod.PUT, "/annonces/**").hasAuthority(Role.USER.name())
-                        .requestMatchers(HttpMethod.PATCH, "/annonces/**").hasAuthority(Role.USER.name())
-                        .requestMatchers(HttpMethod.DELETE, "/annonces/**").hasAuthority(Role.USER.name())
-                        .anyRequest().authenticated()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
+                        .anyRequest().hasAuthority(Role.USER.name())
                 )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
