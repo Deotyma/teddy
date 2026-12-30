@@ -39,20 +39,20 @@ const isLoggedIn = computed(() => !!userId.value)
               <RouterLink class="nav-link active" to="/">Home</RouterLink>
             </li>
             <li class="nav-item">
-              <RouterLink class="nav-link" to="authenticate">Se connecter</RouterLink>
+              <RouterLink class="nav-link" to="/authenticate">Se connecter</RouterLink>
             </li>
             <li class="nav-item">
-              <RouterLink class="nav-link" to="register">S'inscrire</RouterLink>
+              <RouterLink class="nav-link" to="/register">S'inscrire</RouterLink>
             </li>
             <li class="nav-item">
-              <RouterLink class="nav-link" to="annonces-map">Annonces</RouterLink>
+              <RouterLink class="nav-link" to="/annonces-map">Annonces</RouterLink>
             </li>
             <li class="nav-item">
               <RouterLink class="nav-link" :to="getUserAccountLink()">Mon Compte</RouterLink>
             </li>
             <li class="nav-item">
               <RouterLink class="nav-link " v-if="isLoggedIn" @click.native="handleLogout" to="/">Log Out</RouterLink>
-              <RouterLink class="nav-link " v-else to="authenticate">Log Out</RouterLink>
+              <RouterLink class="nav-link " v-else to="/authenticate">Log Out</RouterLink>
             </li>
           </ul>
         </div>

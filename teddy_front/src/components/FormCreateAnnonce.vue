@@ -37,9 +37,8 @@ const createAnnonce = async () => {
         formData.append('categoryId', inputs.categoriesId.id);
         formData.append('sharingMethodId', inputs.sharingMethodsId.id);
         formData.append('userId', userId);
-        formData.append('photoLink', inputs.file);
         if (inputs.file) {
-            formData.append('photo', inputs.file);
+            formData.append('photoLink', inputs.file);
         }
         const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/annonces`, formData, {
             headers: {

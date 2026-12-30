@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
+import { imgSrc } from '../utils/imgSrc';
 
 // Extract annonce ID from URL
 const pathParts = window.location.pathname.split('/');
@@ -62,7 +63,7 @@ const updateAnnonce = async () => {
         formData.append('categoryId', inputs.categoriesId);
         formData.append('sharingMethodId', inputs.sharingMethodsId);
         if (inputs.file) {
-            formData.append('photo', inputs.file);
+            formData.append('photoLink', inputs.file);
         }
         formData.append('userId', userId);
 
@@ -141,11 +142,6 @@ watch(() => inputs.zipCode, (newZipCode) => {
         fetchLocationInfo(newZipCode);
     }
 });
-
-// Method to get the image URL
-const imgSrc = (photoLink) => {
-    return `${import.meta.env.VITE_IMG_BASE_URL}/${photoLink}`;
-};
 
 // Initialization on component mount
 onMounted(() => {

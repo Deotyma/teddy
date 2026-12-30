@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
+import { imgSrc } from '../utils/imgSrc';
 import { RouterLink, useRouter, useRoute } from 'vue-router';
 import LastestAnnonces from './LastestAnnonces.vue';
 
@@ -52,10 +53,6 @@ function checkCreator() {
     } else {
         isCreator.value = false;
     }
-}
-
-function imgSrc(photoLink) {
-    return `${import.meta.env.VITE_IMG_BASE_URL}/${photoLink}`;
 }
 
 // L'e-mail n'est plus public : seul un membre connecté peut le demander.
