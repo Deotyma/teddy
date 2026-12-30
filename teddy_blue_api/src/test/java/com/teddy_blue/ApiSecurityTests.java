@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -213,6 +214,26 @@ class ApiSecurityTests extends BaseMvcTests {
 		.content(loginJson("inconnu@test.invalid", "Mauvais1!"))).andExpect(status().isUnauthorized())
 		.andReturn().getResponse().getContentAsString();
 	assertEquals(wrong, unknown);
+    }
+
+    @Test
+    void passwordGuessingIsBlocked() throws Exception {
+	Member member = newMember();
+	for (int i = 0; i < 5; i++) {
+	    mvc.perform(post("/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
+		    .content(loginJson(member.email(), "Mauvais1!"))).andExpect(status().isUnauthorized());
+	}
+	// Meme le bon mot de passe est refuse pendant le blocage
+	mvc.perform(post("/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
+		.content(loginJson(member.email(), PASSWORD))).andExpect(status().isTooManyRequests())
+		.andExpect(header().exists("Retry-After"));
+	// Un autre membre, ou le meme depuis une autre adresse, n'est pas gene
+	newMember();
+	mvc.perform(post("/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
+		.content(loginJson(member.email(), PASSWORD)).with(request -> {
+		    request.setRemoteAddr("203.0.113.9");
+		    return request;
+		})).andExpect(status().isOk());
     }
 
     @Test

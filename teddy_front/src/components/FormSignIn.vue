@@ -1,6 +1,6 @@
 <script setup>
     import { RouterLink, useRouter  } from 'vue-router';
-    import { reactive } from 'vue';
+    import { reactive, ref } from 'vue';
     import { useVuelidate } from '@vuelidate/core';
     import { required, minLength, maxLength, email, helpers} from '@vuelidate/validators';
     import axios from 'axios';
@@ -11,6 +11,8 @@
       email: "",
       password: ""
     });
+
+    const loginError = ref('');
 
     const rules = {
         email: { 
@@ -34,15 +36,17 @@
                 password: inputs.password,
             };
 
+            loginError.value = '';
             try {
                 const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/authenticate`, user);
                 localStorage.setItem('accessToken', response.data.accessToken);
                 localStorage.setItem('userId', response.data.userId);
                 router.push({ name: 'user', params: { id: response.data.userId } });
             } catch (error) {
+                const status = error.response ? error.response.status : 0;
+                loginError.value = { 401: 'badCredentials', 429: 'tooManyAttempts' }[status] || 'serverError';
                 console.error("Erreur lors de l'authentication de l'utilisateur :", error.response ? error.response.data : error.message);
             }
-        } else {
         }
     }
 
@@ -85,6 +89,7 @@
                         <a href="#" class="text-primary fw-bolder fs-5">Mot de passe oublié?</a>
                     </div>
 
+                    <p v-if="loginError" class="alert alert-danger" role="alert">{{ $t(`errorMessages.${loginError}`) }}</p>
                     <div>
                         <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Se connecter</button>
                     </div>
@@ -94,7 +99,7 @@
                         <p class="text-center text-light fw-bolder fs-6">Vous découvrez <span class="pacifico">Teddy Blue</span></p>
                         </div>
                     <div class="d-flex justify-content-center">
-                        <RouterLink to="register" class="text-center text-primary fw-bolder fs-6 text-decoration-none">Inscrivez Vous</RouterLink>
+                        <RouterLink to="/register" class="text-center text-primary fw-bolder fs-6 text-decoration-none">Inscrivez Vous</RouterLink>
                     </div>
                 </div>
             </div>

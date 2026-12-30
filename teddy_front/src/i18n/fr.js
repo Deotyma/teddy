@@ -23,6 +23,9 @@ const messages = {
         hasLowercase: 'Le mot de passe doit contenir au moins une lettre minuscule.',
         hasNumber: 'Le mot de passe doit contenir au moins un chiffre.',
         hasSymbol: 'Le mot de passe doit contenir au moins un symbole.',
+        badCredentials: 'E-mail ou mot de passe incorrect.',
+        tooManyAttempts: 'Trop d\'essais. Réessayez dans 15 minutes.',
+        serverError: 'Connexion impossible pour le moment. Réessayez plus tard.',
         repeatPassword:'Il y a la difference entre deux mots de pass'
       },
       annonce:{

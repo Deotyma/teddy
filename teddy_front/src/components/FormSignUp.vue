@@ -62,7 +62,6 @@ const SignUpUser = async () => {
         } catch (error) {
             console.error("Erreur lors de la création de l'utilisateur :", error.response ? error.response.data : error.message);
         }
-    } else {
     }
 }
 

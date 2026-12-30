@@ -23,6 +23,9 @@ const messages = {
         hasLowercase: 'The password must contain at least one lowercase letter.',
         hasNumber: 'The password must contain at least one number.',
         hasSymbol: 'The password must contain at least one symbol.',
+        badCredentials: 'Wrong email or password.',
+        tooManyAttempts: 'Too many attempts. Try again in 15 minutes.',
+        serverError: 'Unable to sign in right now. Try again later.',
         repeatPassword:'The there is a difference between two passwords'
       },
       annonce:{
