@@ -33,12 +33,15 @@ const messages = {
         signInRequired:'Your session has expired. Please sign in again.',
         cityNotFound:'Town not found. Enter the zip code, then choose a town from the list.',
         annonceInvalid:'Check that every field is filled in and that the photo is a JPEG, PNG or GIF (1 MB maximum).',
-        annonceFailed:'The annonce could not be created. Please try again later.'
+        annonceFailed:'The annonce could not be created. Please try again later.',
+        listsFailed:'The categories and sharing methods could not be loaded.'
       },
       annonce:{
         see: 'See'
       }, 
       formAnnonce:{
+        signIn:'Sign in',
+        retry:'Try again',
         create:'Create your annonce',
         title:'Title',
         text: 'Annonce text',

@@ -33,12 +33,15 @@ const messages = {
         signInRequired:'Votre session a expiré. Veuillez vous reconnecter.',
         cityNotFound:'Ville introuvable. Saisissez le code postal, puis choisissez une ville dans la liste.',
         annonceInvalid:'Vérifiez que tous les champs sont remplis et que la photo est au format JPEG, PNG ou GIF (1 Mo maximum).',
-        annonceFailed:'L\'annonce n\'a pas pu être créée. Veuillez réessayer plus tard.'
+        annonceFailed:'L\'annonce n\'a pas pu être créée. Veuillez réessayer plus tard.',
+        listsFailed:'Les catégories et les méthodes de partage n\'ont pas pu être chargées.'
       },
       annonce:{
         see: 'Voir'
       },
       formAnnonce:{
+        signIn:'Se connecter',
+        retry:'Réessayer',
         create:'Créez votre annonce',
         title:'Titre',
         text: 'Text de l\'annonce',

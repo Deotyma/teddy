@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import axios from 'axios';
 
 const router = useRouter();
@@ -83,39 +83,33 @@ const fileSelected = (event) => {
     inputs.file = event.target.files[0];
 };
 
-// Fetch categories and sharing methods
-const fetchCategories = async () => {
-    const token = getToken();  
-    if (!token) {
-        console.error('No token found');
-        return;
-    }
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/categories`);
-        categories.value = response.data;
-    } catch (error) {
-        console.error("Error fetching categories:", error);
-    }
-};
+// Cle de traduction affichee si les listes n'ont pas pu etre chargees
+const loadError = ref('');
 
-const fetchSharingMethods = async () => {
-    const token = getToken();  
+const fetchLists = async () => {
+    loadError.value = '';
+    const token = getToken();
     if (!token) {
-        console.error('No token found');
+        loadError.value = 'signInRequired';
         return;
     }
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`);
-        sharingMethods.value = response.data;
+        const [categoriesResponse, sharingMethodsResponse] = await Promise.all([
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/categories`),
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`)
+        ]);
+        categories.value = categoriesResponse.data;
+        sharingMethods.value = sharingMethodsResponse.data;
     } catch (error) {
-        console.error("Error fetching sharing methods:", error);
+        console.error("Error fetching form lists:", error);
+        loadError.value = error.response?.status === 401 ? 'signInRequired' : 'listsFailed';
     }
 };
 
 const suggestions = ref([]);
 const selectedCity = ref('');
+const selectedZipCode = ref('');
 
 const searchZipCode = computed(() => {
     if (inputs.zipCode === '') {
@@ -136,8 +130,16 @@ const fetchLocationInfo = async (zipCode) => {
     if (zipCode) {
         try {
             const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/search?zipCode=${zipCode}`);
+            if (zipCode !== inputs.zipCode) {
+                return; // reponse perimee : le code postal a change entre-temps
+            }
             if (response.data && response.data.length > 0) {
                 suggestions.value = response.data;
+                // Code postal complet et une seule ville possible : on la remplit
+                const exact = response.data.filter(locality => locality.zipCode === zipCode);
+                if (exact.length === 1 && !inputs.cityCode) {
+                    selectSuggestion(exact[0]);
+                }
             } else {
                 console.error('No locality data available');
             }
@@ -151,17 +153,21 @@ const selectSuggestion = (suggestion) => {
     inputs.zipCode = suggestion.zipCode;
     inputs.cityCode = suggestion.cityCode;
     selectedCity.value = suggestion.cityCode;
+    selectedZipCode.value = suggestion.zipCode;
     suggestions.value = [];
 };
 
 watch(() => inputs.zipCode, (newZipCode) => {
+    // La ville choisie ne correspond plus au nouveau code postal
+    if (newZipCode !== selectedZipCode.value && inputs.cityCode === selectedCity.value) {
+        inputs.cityCode = '';
+    }
     if (newZipCode) {
         fetchLocationInfo(newZipCode);
     }
 });
 
-fetchCategories();
-fetchSharingMethods();
+fetchLists();
 </script>
 
 <template>
@@ -171,6 +177,11 @@ fetchSharingMethods();
        </div>
        <div class="row d-flex justify-content-around">
            <div class="bg-secondary col-sm-12 col-md-8 p-5 rounded-3">
+               <div v-if="loadError" class="alert alert-warning" role="status">
+                   {{ $t(`errorMessages.${loadError}`) }}
+                   <RouterLink v-if="loadError === 'signInRequired'" to="/authenticate" class="alert-link">{{ $t('formAnnonce.signIn') }}</RouterLink>
+                   <button v-else type="button" class="btn btn-sm btn-primary ms-2" @click="fetchLists">{{ $t('formAnnonce.retry') }}</button>
+               </div>
                <form @submit.prevent="createAnnonce">
                    <div class="row">
                        <div class="col-12 mb-3">
@@ -197,7 +208,7 @@ fetchSharingMethods();
                        </div>
                        <div class="col-6 mb-3">
                            <label for="cityCode" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.cityCode') }}</label>
-                           <input type="text" class="form-control py-3" id="cityCode" v-model.trim="inputs.cityCode" readonly/>
+                           <input type="text" class="form-control py-3" id="cityCode" v-model.trim="inputs.cityCode"/>
                            <li v-for="suggestion in searchZipCode" :key="suggestion.zipCode" @click="selectSuggestion(suggestion)">
                                 {{ suggestion.cityCode }}
                             </li>
@@ -205,7 +216,7 @@ fetchSharingMethods();
                        <div class="col-md-6 mb-3">
                            <label for="categories" class="form-label text-light fw-bolder fs-5">Categorie</label>
                            <select v-model.number="inputs.categoriesId.id" id="categories" name="categories" class="form-select py-3">
-                               <option selected disabled value="0">Categorie</option>
+                               <option disabled :value="null">Categorie</option>
                                <option v-for="category in categories" :value="category.id" :key="category.id">
                                    {{ category.categoryName }}
                                </option>
@@ -214,7 +225,7 @@ fetchSharingMethods();
                        <div class="col-md-6 mb-3">
                            <label for="sharingMethods" class="form-label text-light fw-bolder fs-5">Sharing Methods</label>
                            <select v-model.number="inputs.sharingMethodsId.id" id="sharingMethods" name="sharingMethods" class="form-select py-3">
-                               <option selected disabled value="0">Sharing Methods</option>
+                               <option disabled :value="null">Sharing Methods</option>
                                <option v-for="sharingMethod in sharingMethods" :value="sharingMethod.id" :key="sharingMethod.id">
                                    {{ sharingMethod.sharingMethodName }}
                                </option>

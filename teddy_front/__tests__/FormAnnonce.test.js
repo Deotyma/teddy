@@ -18,6 +18,7 @@ const mountForm = async (component) => {
     history: createMemoryHistory(),
     routes: [
       { path: '/create', name: 'create', component: page },
+      { path: '/authenticate', name: 'authenticate', component: page },
       { path: '/users/:id', name: 'user', component: page },
     ],
   });
@@ -75,6 +76,56 @@ describe('FormCreateAnnonce', () => {
     expect(wrapper.find('[role="alert"]').text()).toContain(message);
     expect(wrapper.find('button[type="submit"]').element.disabled).toBe(false);
     expect(router.currentRoute.value.name).toBe('create');
+  });
+});
+
+describe('FormCreateAnnonce fields', () => {
+  const paris = { zipCode: '75001', cityCode: 'paris' };
+
+  test('should offer a retry when the lists could not be loaded', async () => {
+    axios.get.mockRejectedValue(new Error('Network Error'));
+    const wrapper = await mountForm(FormCreateAnnonce);
+    expect(wrapper.find('[role="status"]').text()).toContain("n'ont pas pu être chargées");
+
+    axios.get.mockImplementation((url) => Promise.resolve({
+      data: url.endsWith('/categories') ? [{ id: 2, categoryName: 'toy' }] : [{ id: 3, sharingMethodName: 'give' }],
+    }));
+    await wrapper.find('[role="status"] button').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    expect(wrapper.find('#categories').text()).toContain('toy');
+    expect(wrapper.find('#sharingMethods').text()).toContain('give');
+  });
+
+  test('should ask to sign in again when the session has expired', async () => {
+    axios.get.mockRejectedValue({ response: { status: 401 } });
+    const wrapper = await mountForm(FormCreateAnnonce);
+    expect(wrapper.find('[role="status"] a').attributes('href')).toBe('/authenticate');
+  });
+
+  test('should fill in the town of a full zip code and clear it when the code changes', async () => {
+    axios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('zipCode=75') ? [paris] : [] }));
+    const wrapper = await mountForm(FormCreateAnnonce);
+    const city = wrapper.find('#cityCode').element;
+
+    await wrapper.find('#zipCode').setValue('75');
+    await flushPromises();
+    expect(city.value).toBe('');
+    await wrapper.find('#zipCode').setValue('75001');
+    await flushPromises();
+    expect(city.value).toBe('paris');
+    await wrapper.find('#zipCode').setValue('13');
+    await flushPromises();
+    expect(city.value).toBe('');
+  });
+
+  test('should let the town be typed', async () => {
+    const wrapper = await mountForm(FormCreateAnnonce);
+    expect(wrapper.find('#cityCode').attributes('readonly')).toBeUndefined();
+    await wrapper.find('#cityCode').setValue('lyon');
+    await wrapper.find('#zipCode').setValue('69001');
+    await flushPromises();
+    expect(wrapper.find('#cityCode').element.value).toBe('lyon');
   });
 });
 
