@@ -15,6 +15,9 @@ const props = defineProps({
         <div class="card-body">
           <h5 class="card-title">{{ annonceData.title }}</h5>
           <p class="card-text">{{ annonceData.textAnnonce }}</p>
+          <p v-if="annonceData.skills?.length" class="mb-3">
+            <span v-for="skill in annonceData.skills" :key="skill.id" class="badge bg-secondary me-1">{{ skill.label }}</span>
+          </p>
           <RouterLink :to="{ name: 'annonceDetail', params: { id: annonceData.id } }" class="btn search-button py-3 px-5 me-3 animated fadeIn bg-primary text-light fw-bolder fs-6">
             {{ $t('annonce.see') }}
           </RouterLink>

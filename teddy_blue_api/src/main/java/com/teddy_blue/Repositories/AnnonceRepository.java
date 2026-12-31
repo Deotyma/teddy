@@ -15,6 +15,8 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
 
     List<Annonce> findByUserId(Long userId);
 
+    List<Annonce> findBySkills_Id(Long skillId);
+
     @SuppressWarnings("null")
     @Override
     Page<Annonce> findAll(Pageable pageable);

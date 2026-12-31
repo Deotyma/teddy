@@ -36,11 +36,18 @@ const messages = {
         cityServiceDown:'The town cannot be checked right now. Please try again later.',
         annonceInvalid:'Check that every field is filled in and that the photo is a JPEG, PNG or GIF (1 MB maximum).',
         annonceFailed:'The annonce could not be created. Please try again later.',
-        listsFailed:'The categories and sharing methods could not be loaded.'
+        listsFailed:'The categories, sharing methods and skills could not be loaded.'
       },
       annonce:{
         see: 'See'
       }, 
+      skills:{
+        legend:'Skills practised (1 to 3)',
+        help:'Choose at least one skill, three at most.',
+        filter:'Skill practised',
+        all:'All skills',
+        none:'No annonce to show.'
+      },
       formAnnonce:{
         noCity:'No town found for this zip code.',
         signIn:'Sign in',

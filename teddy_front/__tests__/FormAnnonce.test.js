@@ -35,7 +35,7 @@ beforeEach(() => {
   log = jest.spyOn(console, 'error').mockImplementation(() => {});
   i18n.global.locale = 'fr';
   axios.defaults = { headers: { common: {} } };
-  axios.get.mockResolvedValue({ data: [] });
+  axios.get.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/skills') ? [{ id: 5, label: 'Imiter' }] : [] }));
   localStorage.setItem('accessToken', 'token');
   localStorage.setItem('userId', '4');
 });
@@ -50,6 +50,7 @@ describe('FormCreateAnnonce', () => {
     let answer;
     axios.post.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
     const wrapper = await mountForm(FormCreateAnnonce);
+    await wrapper.find('#skill-5').setValue(true);
 
     await wrapper.find('form').trigger('submit');
     await wrapper.find('form').trigger('submit');
@@ -71,6 +72,7 @@ describe('FormCreateAnnonce', () => {
   ])('should show a message on error %i and allow a new try', async (status, message) => {
     axios.post.mockRejectedValueOnce({ response: { status } });
     const wrapper = await mountForm(FormCreateAnnonce);
+    await wrapper.find('#skill-5').setValue(true);
     await wrapper.find('form').trigger('submit');
     await flushPromises();
 

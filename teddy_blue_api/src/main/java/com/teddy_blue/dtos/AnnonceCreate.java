@@ -1,6 +1,7 @@
 package com.teddy_blue.dtos;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,6 +45,10 @@ public class AnnonceCreate {
     @NotNull
     @Positive
     private Long categoryId;
+
+    @NotNull
+    @Size(min = 1, max = 3, message = "Choisissez entre 1 et 3 competences")
+    private Set<@NotNull @Positive Long> skillIds;
 
 
     public AnnonceCreate() {
@@ -97,6 +102,14 @@ public class AnnonceCreate {
 
     public void setPhotoLink(MultipartFile photoLink) {
         this.photoLink = photoLink;
+    }
+
+    public Set<Long> getSkillIds() {
+        return skillIds;
+    }
+
+    public void setSkillIds(Set<Long> skillIds) {
+        this.skillIds = skillIds;
     }
 
     public String getZipCode() {

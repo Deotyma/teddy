@@ -153,6 +153,7 @@ abstract class BaseMvcTests {
 	builder.param("title", title).param("textAnnonce", "En bon etat")
 		.param("zipCode", "75001").param("cityCode", "paris")
 		.param("categoryId", idOf("t_categories")).param("sharingMethodId", idOf("t_sharing_methods"))
+		.param("skillIds", idOf("t_skills"))
 		.param("userId", String.valueOf(userId));
 	return builder;
     }

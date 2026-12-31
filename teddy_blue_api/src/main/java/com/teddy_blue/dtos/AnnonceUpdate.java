@@ -1,5 +1,7 @@
 package com.teddy_blue.dtos;
 
+import java.util.Set;
+
 import org.springframework.http.MediaType;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,6 +44,10 @@ public class AnnonceUpdate {
         @Nullable
         @Positive
         private Long categoryId;
+
+        @NotNull
+        @Size(min = 1, max = 3, message = "Choisissez entre 1 et 3 competences")
+        private Set<@NotNull @Positive Long> skillIds;
 
         public AnnonceUpdate() {
         }
@@ -93,6 +99,14 @@ public class AnnonceUpdate {
 	public void setId(String id) {
 	    this.id = id;
 	}
+
+        public Set<Long> getSkillIds() {
+            return skillIds;
+        }
+
+        public void setSkillIds(Set<Long> skillIds) {
+            this.skillIds = skillIds;
+        }
 
 	public String getZipCode() {
 	    return zipCode;
