@@ -30,6 +30,10 @@ const messages = {
         signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.',
         invalidCredentials:'E-mail ou mot de passe incorrect.',
         signInFailed:'La connexion a échoué. Veuillez réessayer plus tard.',
+        signInRequired:'Votre session a expiré. Veuillez vous reconnecter.',
+        cityNotFound:'Ville introuvable. Saisissez le code postal, puis choisissez une ville dans la liste.',
+        annonceInvalid:'Vérifiez que tous les champs sont remplis et que la photo est au format JPEG, PNG ou GIF (1 Mo maximum).',
+        annonceFailed:'L\'annonce n\'a pas pu être créée. Veuillez réessayer plus tard.'
       },
       annonce:{
         see: 'Voir'

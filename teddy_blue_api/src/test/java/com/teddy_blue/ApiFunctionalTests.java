@@ -14,6 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -85,6 +89,39 @@ class ApiFunctionalTests extends BaseMvcTests {
 	assertEquals("Apres", jdbc.queryForObject("select title from t_annonces where id = ?", String.class, id));
 	assertNotEquals(before, photoOf(id));
 	assertFalse(Files.exists(UPLOADS.resolve(before)));
+    }
+
+    @Test
+    void refusedAnnonceLeavesNoPhoto() throws Exception {
+	Member member = newMember();
+	Set<String> before = uploadedFiles();
+	mvc.perform(annonceForm(multipart("/annonces").file(photo()), "Ville inconnue", member.id())
+		.with(request -> {
+		    request.setParameter("cityCode", "");
+		    return request;
+		}).header("Authorization", member.bearer())).andExpect(status().isNotFound());
+	assertEquals(before, uploadedFiles());
+    }
+
+    @Test
+    void refusedUpdateKeepsOriginalPhoto() throws Exception {
+	Member member = newMember();
+	long id = newAnnonce(member, "Photo gardee");
+	String photo = photoOf(id);
+	Set<String> before = uploadedFiles();
+	mvc.perform(annonceForm(multipart(HttpMethod.PATCH, "/annonces/update/" + id).file(photo()), "Refusee",
+		member.id()).with(request -> {
+		    request.setParameter("cityCode", "");
+		    return request;
+		}).header("Authorization", member.bearer())).andExpect(status().isNotFound());
+	assertEquals(photo, photoOf(id));
+	assertEquals(before, uploadedFiles());
+    }
+
+    private static Set<String> uploadedFiles() throws Exception {
+	try (Stream<Path> files = Files.list(UPLOADS)) {
+	    return files.map(file -> file.getFileName().toString()).collect(Collectors.toSet());
+	}
     }
 
     @Test

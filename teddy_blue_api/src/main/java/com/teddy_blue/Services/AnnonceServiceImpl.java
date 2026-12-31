@@ -82,10 +82,6 @@ public class AnnonceServiceImpl implements AnnonceService {
 	Annonce entity = new Annonce();
         entity.setTitle(inputs.getTitle());
         entity.setTextAnnonce(inputs.getTextAnnonce());
-        MultipartFile file = inputs.getPhotoLink();
-        String baseName = UUID.randomUUID().toString();
-        String fileName = fileStorage.store(file, baseName);
-        entity.setPhotoLink(fileName);
         
         // Set Locality
         Locality locality = localityService.findByZipCodeAndCityCode(inputs.getZipCode(), inputs.getCityCode().toLowerCase())
@@ -107,6 +103,11 @@ public class AnnonceServiceImpl implements AnnonceService {
         Category category = categoryRepository.findById(inputs.getCategoryId())
             .orElseThrow(() -> new EntityNotFoundException("Category not found"));
         entity.setCategory(category);
+
+        // En dernier : aucune photo ne reste sur le disque si l'annonce est refusee
+        MultipartFile file = inputs.getPhotoLink();
+        String baseName = UUID.randomUUID().toString();
+        entity.setPhotoLink(fileStorage.store(file, baseName));
 
         annonceRepository.save(entity);
     }
@@ -135,12 +136,6 @@ public class AnnonceServiceImpl implements AnnonceService {
             checkOwner(entity, currentUserId);
             entity.setTitle(inputs.getTitle());
             entity.setTextAnnonce(inputs.getTextAnnonce());
-	    if ((inputs.getPhotoLink() != null)) {
-                String original = entity.getPhotoLink();
-                String baseName = UUID.randomUUID().toString();
-                String newFullName = fileStorage.replace(inputs.getPhotoLink(), baseName, original);
-                entity.setPhotoLink(newFullName);
-            }
 	 // Set Locality
 	    Locality locality = localityService.findByZipCodeAndCityCode(inputs.getZipCode(), inputs.getCityCode())
 		        .orElseThrow(() -> new EntityNotFoundException("Localité introuvable pour les codes fournis."));
@@ -157,6 +152,13 @@ public class AnnonceServiceImpl implements AnnonceService {
             Category category = categoryRepository.findById(inputs.getCategoryId())
 	            .orElseThrow(() -> new EntityNotFoundException("Category not found"));
 	        entity.setCategory(category);
+
+	        // En dernier : l'ancienne photo est gardee si la modification est refusee
+	        if (inputs.getPhotoLink() != null) {
+	            String original = entity.getPhotoLink();
+	            String baseName = UUID.randomUUID().toString();
+	            entity.setPhotoLink(fileStorage.replace(inputs.getPhotoLink(), baseName, original));
+	        }
 
 	        annonceRepository.save(entity);
         }

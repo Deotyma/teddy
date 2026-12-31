@@ -30,6 +30,10 @@ const messages = {
         signUpFailed:'Registration failed. Please try again later.',
         invalidCredentials:'Incorrect email or password.',
         signInFailed:'Sign in failed. Please try again later.',
+        signInRequired:'Your session has expired. Please sign in again.',
+        cityNotFound:'Town not found. Enter the zip code, then choose a town from the list.',
+        annonceInvalid:'Check that every field is filled in and that the photo is a JPEG, PNG or GIF (1 MB maximum).',
+        annonceFailed:'The annonce could not be created. Please try again later.'
       },
       annonce:{
         see: 'See'

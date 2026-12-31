@@ -62,7 +62,7 @@ const updateAnnonce = async () => {
         formData.append('categoryId', inputs.categoriesId);
         formData.append('sharingMethodId', inputs.sharingMethodsId);
         if (inputs.file) {
-            formData.append('photo', inputs.file);
+            formData.append('photoLink', inputs.file);
         }
         formData.append('userId', userId);
 

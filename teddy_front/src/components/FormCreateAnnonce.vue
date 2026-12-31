@@ -1,6 +1,9 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import axios from 'axios';
+
+const router = useRouter();
 
 // Initialize categories, sharing methods, and inputs
 const categories = ref([]);
@@ -21,12 +24,35 @@ function getToken() {
     return localStorage.getItem('accessToken');
 }
 
+const sending = ref(false);
+// Cle de traduction de l'erreur renvoyee par l'API
+const submitError = ref('');
+
+const errorKey = (status) => {
+    switch (status) {
+        case 400:
+        case 413:
+            return 'annonceInvalid';
+        case 401:
+            return 'signInRequired';
+        case 404:
+            return 'cityNotFound';
+        default:
+            return 'annonceFailed';
+    }
+};
+
 const createAnnonce = async () => {
-    const token = getToken(); 
-    if (!token) {
-        console.error('No token found');
+    if (sending.value) {
         return;
     }
+    submitError.value = '';
+    const token = getToken(); 
+    if (!token) {
+        submitError.value = 'signInRequired';
+        return;
+    }
+    sending.value = true;
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     try {
         const formData = new FormData();
@@ -38,17 +64,18 @@ const createAnnonce = async () => {
         formData.append('sharingMethodId', inputs.sharingMethodsId.id);
         formData.append('userId', userId);
         formData.append('photoLink', inputs.file);
-        if (inputs.file) {
-            formData.append('photo', inputs.file);
-        }
-        const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/annonces`, formData, {
+        await axios.post(`${import.meta.env.VITE_API_BASE_URL}/annonces`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
                 Authorization: `Bearer ${token}`
             },
         });
+        router.push({ name: 'user', params: { id: userId } });
     } catch (error) {
         console.error('Error creating annonce:', error);
+        submitError.value = errorKey(error.response?.status);
+    } finally {
+        sending.value = false;
     }
 };
 
@@ -193,7 +220,10 @@ fetchSharingMethods();
                                </option>
                            </select>
                        </div>
-                       <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Créer l'annonce</button>
+                       <div v-if="submitError" class="col-12">
+                           <div class="alert alert-danger" role="alert">{{ $t(`errorMessages.${submitError}`) }}</div>
+                       </div>
+                       <button type="submit" :disabled="sending" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Créer l'annonce</button>
                    </div>    
                </form>
            </div>
