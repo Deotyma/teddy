@@ -38,7 +38,7 @@ VALUES
 -- Insert users
 INSERT INTO t_users(email, first_name, last_name, nick_name,role, password)
 VALUES 
-('user1@example.com', 'Alice', 'Smith', 'AliceS','USER' 'password1'),
+('user1@example.com', 'Alice', 'Smith', 'AliceS','USER', 'password1'),
 ('user2@example.com', 'Bob', 'Johnson', 'BobJ','USER', 'password2'),
 ('user3@example.com', 'Charlie', 'Davis', 'CharlieD','USER', 'password3');
 
