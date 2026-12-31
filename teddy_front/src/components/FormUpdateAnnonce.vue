@@ -2,6 +2,7 @@
 import { ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
 import LocalityFields from './LocalityFields.vue';
+import SkillChoices from './SkillChoices.vue';
 import { imgSrc } from '../utils/imgSrc';
 
 // Extract annonce ID from URL
@@ -11,6 +12,7 @@ const annonceId = pathParts[pathParts.length - 1];
 // Reactive state for categories, sharing methods, and form inputs
 const categories = ref([]);
 const sharingMethods = ref([]);
+const skills = ref([]);
 const inputs = reactive({
     title: '',
     textAnnonce: '',
@@ -18,6 +20,7 @@ const inputs = reactive({
     cityCode: '',
     categoriesId: null,
     sharingMethodsId: null,
+    skillIds: [],
     file: null,
     photoLink: '' // Add this to store the current photo link
 });
@@ -41,6 +44,7 @@ const fetchAnnonceData = async () => {
         inputs.textAnnonce = annonceData.textAnnonce;
         inputs.categoriesId = annonceData.categoryId;
         inputs.sharingMethodsId = annonceData.sharingMethodId;
+        inputs.skillIds = (annonceData.skills ?? []).map((skill) => skill.id);
         inputs.photoLink = annonceData.photoLink; // Store the photo link
 
         if (annonceData.localityId) {
@@ -63,6 +67,7 @@ const updateAnnonce = async () => {
         formData.append('cityCode', inputs.cityCode);
         formData.append('categoryId', inputs.categoriesId);
         formData.append('sharingMethodId', inputs.sharingMethodsId);
+        inputs.skillIds.forEach((id) => formData.append('skillIds', id));
         if (inputs.file) {
             formData.append('photoLink', inputs.file);
         }
@@ -82,12 +87,14 @@ const updateAnnonce = async () => {
 // Fetch categories and sharing methods data
 const fetchCategoriesAndMethods = async () => {
     try {
-        const [catResponse, methodResponse] = await Promise.all([
+        const [catResponse, methodResponse, skillResponse] = await Promise.all([
             axios.get(`${import.meta.env.VITE_API_BASE_URL}/categories`),
-            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`)
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`),
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/skills`)
         ]);
         categories.value = catResponse.data;
         sharingMethods.value = methodResponse.data;
+        skills.value = skillResponse.data;
     } catch (error) {
         console.error("Error fetching setup data:", error);
     }
@@ -145,7 +152,8 @@ onMounted(() => {
                                 <option v-for="sharingMethod in sharingMethods" :value="sharingMethod.id" :key="sharingMethod.id">{{ sharingMethod.sharingMethodName }}</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">
+                        <SkillChoices :skills="skills" v-model="inputs.skillIds"/>
+                        <button type="submit" :disabled="inputs.skillIds.length === 0" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">
                             Mettre à jour l'annonce
                         </button>
                     </div>

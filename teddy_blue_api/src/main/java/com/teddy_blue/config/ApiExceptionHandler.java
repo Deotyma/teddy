@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.teddy_blue.Services.CommuneDirectoryException;
 import com.teddy_blue.Services.InvalidImageException;
+import com.teddy_blue.Services.UnknownSkillException;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -39,6 +40,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidImageException.class)
     ProblemDetail invalidImage(InvalidImageException ex) {
 	return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Le fichier n'est pas une image valide.");
+    }
+
+    @ExceptionHandler(UnknownSkillException.class)
+    ProblemDetail unknownSkill(UnknownSkillException ex) {
+	return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Une competence choisie n'existe pas.");
     }
 
     @ExceptionHandler(CommuneDirectoryException.class)

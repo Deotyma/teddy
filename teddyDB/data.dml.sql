@@ -3,6 +3,7 @@ DELETE FROM t_annonces;
 DELETE FROM t_users;
 DELETE FROM t_sharing_methods;
 DELETE FROM t_categories;
+DELETE FROM t_skills;
 DELETE FROM t_localities;
 
 --Insert localities
@@ -26,6 +27,16 @@ VALUES
 ('toy'),
 ('educational material'),
 ('sport material');
+
+-- Insert skills
+INSERT INTO t_skills(code, label)
+VALUES
+('COMMUNIQUER', 'Communiquer'),
+('IMITER', 'Imiter'),
+('MOTRICITE_FINE', 'Motricité fine'),
+('MOTRICITE_GLOBALE', 'Motricité globale'),
+('ATTENTION_PARTAGEE', 'Attention partagée'),
+('INTERAGIR', 'Interagir');
 
 -- Insert sharing methods
 INSERT INTO t_sharing_methods(sharing_method) 

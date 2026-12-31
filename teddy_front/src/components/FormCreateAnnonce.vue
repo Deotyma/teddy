@@ -3,12 +3,14 @@ import { ref, reactive } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import axios from 'axios';
 import LocalityFields from './LocalityFields.vue';
+import SkillChoices from './SkillChoices.vue';
 
 const router = useRouter();
 
 // Initialize categories, sharing methods, and inputs
 const categories = ref([]);
 const sharingMethods = ref([]);
+const skills = ref([]);
 const inputs = reactive({
     title: '',
     textAnnonce: '',
@@ -16,6 +18,7 @@ const inputs = reactive({
     cityCode: '',
     categoriesId: { id: null },
     sharingMethodsId: { id: null },
+    skillIds: [],
     file: null
 });
 
@@ -65,6 +68,7 @@ const createAnnonce = async () => {
         formData.append('cityCode', inputs.cityCode);
         formData.append('categoryId', inputs.categoriesId.id);
         formData.append('sharingMethodId', inputs.sharingMethodsId.id);
+        inputs.skillIds.forEach((id) => formData.append('skillIds', id));
         formData.append('userId', userId);
         if (inputs.file) {
             formData.append('photoLink', inputs.file);
@@ -100,12 +104,14 @@ const fetchLists = async () => {
     }
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     try {
-        const [categoriesResponse, sharingMethodsResponse] = await Promise.all([
+        const [categoriesResponse, sharingMethodsResponse, skillsResponse] = await Promise.all([
             axios.get(`${import.meta.env.VITE_API_BASE_URL}/categories`),
-            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`)
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`),
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/skills`)
         ]);
         categories.value = categoriesResponse.data;
         sharingMethods.value = sharingMethodsResponse.data;
+        skills.value = skillsResponse.data;
     } catch (error) {
         console.error("Error fetching form lists:", error);
         loadError.value = error.response?.status === 401 ? 'signInRequired' : 'listsFailed';
@@ -161,6 +167,7 @@ fetchLists();
                                </option>
                            </select>
                        </div>
+                       <SkillChoices :skills="skills" v-model="inputs.skillIds"/>
                        <div v-if="submitError" class="col-12">
                            <div class="alert alert-danger" role="alert">{{ $t(`errorMessages.${submitError}`) }}</div>
                        </div>
@@ -169,7 +176,7 @@ fetchLists();
                            jusqu'à 5 ans d'emprisonnement et 750 000 € d'amende. N'écrivez ni le nom ni le diagnostic d'un enfant.
                            <RouterLink to="/regles" class="text-light">Lire les règles du site</RouterLink>
                        </p>
-                       <button type="submit" :disabled="sending" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Créer l'annonce</button>
+                       <button type="submit" :disabled="sending || inputs.skillIds.length === 0" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Créer l'annonce</button>
                    </div>    
                </form>
            </div>

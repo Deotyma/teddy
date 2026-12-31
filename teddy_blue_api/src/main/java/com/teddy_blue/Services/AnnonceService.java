@@ -12,7 +12,10 @@ public interface AnnonceService {
     void deleteAnnonce(Long id, Long currentUserId);
     void updateAnnonce(Long id, AnnonceUpdate inputs, Long currentUserId);
     void createAnnonce(AnnonceCreate inputs, Long currentUserId);
-    Object getAllAnnonces();
+
+    /** Toutes les annonces, ou celles d'une competence si skillId est donne. */
+    List<AnnonceItem> getAllAnnonces(Long skillId);
+
     Optional<AnnonceItem> getAnnonceById(Long id);
     AnnonceContact getContact(Long id);
 

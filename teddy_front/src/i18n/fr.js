@@ -36,10 +36,17 @@ const messages = {
         cityServiceDown:'La ville ne peut pas être vérifiée pour le moment. Veuillez réessayer plus tard.',
         annonceInvalid:'Vérifiez que tous les champs sont remplis et que la photo est au format JPEG, PNG ou GIF (1 Mo maximum).',
         annonceFailed:'L\'annonce n\'a pas pu être créée. Veuillez réessayer plus tard.',
-        listsFailed:'Les catégories et les méthodes de partage n\'ont pas pu être chargées.'
+        listsFailed:'Les catégories, les méthodes de partage et les compétences n\'ont pas pu être chargées.'
       },
       annonce:{
         see: 'Voir'
+      },
+      skills:{
+        legend:'Compétences travaillées (1 à 3)',
+        help:'Choisissez au moins une compétence, trois au maximum.',
+        filter:'Compétence travaillée',
+        all:'Toutes les compétences',
+        none:'Aucune annonce à afficher.'
       },
       formAnnonce:{
         noCity:'Aucune ville trouvée pour ce code postal.',

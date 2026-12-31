@@ -1,5 +1,6 @@
 package com.teddy_blue.Services;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
 import com.teddy_blue.dtos.AnnonceUpdate;
+import com.teddy_blue.dtos.SkillItem;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -39,14 +41,16 @@ public class AnnonceServiceImpl implements AnnonceService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final SharingMethodRepository sharingMethodRepository;
+    private final SkillService skillService;
     private final FileStorage fileStorage;
 
-    public AnnonceServiceImpl(FileStorage fileStorage, AnnonceRepository annonceRepository,LocalityService localityService, UserRepository userRepository, CategoryRepository categoryRepository, SharingMethodRepository sharingMethodRepository) {
+    public AnnonceServiceImpl(FileStorage fileStorage, AnnonceRepository annonceRepository,LocalityService localityService, UserRepository userRepository, CategoryRepository categoryRepository, SharingMethodRepository sharingMethodRepository, SkillService skillService) {
         this.annonceRepository = annonceRepository;
         this.localityService = localityService;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.sharingMethodRepository = sharingMethodRepository;
+        this.skillService = skillService;
         this.fileStorage = fileStorage;
     }
     
@@ -74,6 +78,8 @@ public class AnnonceServiceImpl implements AnnonceService {
             item.setSharingMethodId(annonce.getSharingMethod().getId());
             item.setSharingMethodName(annonce.getSharingMethod().getSharingMethodName()); // Assuming SharingMethod has getName method
         }
+        item.setSkills(annonce.getSkills().stream().map(SkillItem::of)
+                .sorted(Comparator.comparing(SkillItem::id)).toList());
         return item;
     }
 
@@ -104,6 +110,8 @@ public class AnnonceServiceImpl implements AnnonceService {
             .orElseThrow(() -> new EntityNotFoundException("Category not found"));
         entity.setCategory(category);
 
+        entity.setSkills(skillService.findAllByIds(inputs.getSkillIds()));
+
         // En dernier : aucune photo ne reste sur le disque si l'annonce est refusee
         if (hasPhoto(inputs.getPhotoLink())) {
             entity.setPhotoLink(fileStorage.store(inputs.getPhotoLink(), UUID.randomUUID().toString()));
@@ -120,8 +128,10 @@ public class AnnonceServiceImpl implements AnnonceService {
     }
 
     @Override
-    public List<AnnonceItem> getAllAnnonces() {
-        return annonceRepository.findAll().stream()
+    public List<AnnonceItem> getAllAnnonces(Long skillId) {
+        List<Annonce> annonces = (skillId == null) ? annonceRepository.findAll()
+                : annonceRepository.findBySkills_Id(skillId);
+        return annonces.stream()
             .map(this::convertToAnnonceItem)
             .collect(Collectors.toList());
     }
@@ -152,6 +162,8 @@ public class AnnonceServiceImpl implements AnnonceService {
             Category category = categoryRepository.findById(inputs.getCategoryId())
 	            .orElseThrow(() -> new EntityNotFoundException("Category not found"));
 	        entity.setCategory(category);
+
+	        entity.setSkills(skillService.findAllByIds(inputs.getSkillIds()));
 
 	        // En dernier : l'ancienne photo est gardee si la modification est refusee
 	        if (hasPhoto(inputs.getPhotoLink())) {

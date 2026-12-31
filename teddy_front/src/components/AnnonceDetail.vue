@@ -118,6 +118,7 @@ onBeforeMount(() => {
                             <div class="my-2">
                                 <span class="badge bg-primary me-1">{{ annonce.categoryName }}</span>
                                 <span class="badge bg-primary">{{ annonce.sharingMethodName }}</span>
+                                <span v-for="skill in annonce.skills" :key="skill.id" class="badge bg-secondary ms-1">{{ skill.label }}</span>
                             </div>
                             <p class="description text-muted">{{ annonce.textAnnonce }}</p>
                             <div v-if="isAuthenticated && isCreator" class="my-3">

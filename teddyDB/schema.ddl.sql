@@ -1,7 +1,9 @@
 -- Dropping tables in reverse dependency order
+DROP TABLE IF EXISTS t_annonces_skills CASCADE;
 DROP TABLE IF EXISTS t_annonces CASCADE;
 DROP TABLE IF EXISTS t_users CASCADE;
 DROP TABLE IF EXISTS t_sharing_methods CASCADE;
+DROP TABLE IF EXISTS t_skills CASCADE;
 DROP TABLE IF EXISTS t_categories CASCADE;
 DROP TABLE IF EXISTS t_localities CASCADE;
 
@@ -18,6 +20,12 @@ CREATE TABLE t_localities (
 CREATE TABLE t_categories (
     id SERIAL PRIMARY KEY,
     category VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE t_skills (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(50) UNIQUE NOT NULL,
+    label VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE t_sharing_methods (
@@ -50,3 +58,14 @@ CREATE TABLE t_annonces (
     FOREIGN KEY (category_id) REFERENCES t_categories(id) ON DELETE CASCADE,
     FOREIGN KEY (locality_id) REFERENCES t_localities(id) ON DELETE CASCADE
 );
+
+-- Une annonce travaille 1 a 3 competences (la limite est verifiee par l'API)
+CREATE TABLE t_annonces_skills (
+    annonce_id INT NOT NULL,
+    skill_id INT NOT NULL,
+    PRIMARY KEY (annonce_id, skill_id),
+    FOREIGN KEY (annonce_id) REFERENCES t_annonces(id) ON DELETE CASCADE,
+    FOREIGN KEY (skill_id) REFERENCES t_skills(id)
+);
+
+CREATE INDEX idx_annonces_skills_skill ON t_annonces_skills(skill_id);
