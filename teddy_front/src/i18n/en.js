@@ -27,7 +27,9 @@ const messages = {
         hasSymbol: 'The password must contain at least one symbol.',
         repeatPassword:'The two passwords do not match.',
         accountExists:'This email or nick name is already in use.',
-        signUpFailed:'Registration failed. Please try again later.'
+        signUpFailed:'Registration failed. Please try again later.',
+        invalidCredentials:'Incorrect email or password.',
+        signInFailed:'Sign in failed. Please try again later.',
       },
       annonce:{
         see: 'See'

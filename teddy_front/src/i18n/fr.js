@@ -27,7 +27,9 @@ const messages = {
         hasSymbol: 'Le mot de passe doit contenir au moins un symbole.',
         repeatPassword:'Les deux mots de passe ne sont pas identiques.',
         accountExists:'Cet e-mail ou ce pseudonyme est déjà utilisé.',
-        signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.'
+        signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.',
+        invalidCredentials:'E-mail ou mot de passe incorrect.',
+        signInFailed:'La connexion a échoué. Veuillez réessayer plus tard.',
       },
       annonce:{
         see: 'Voir'

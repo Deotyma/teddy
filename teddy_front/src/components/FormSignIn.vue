@@ -1,6 +1,6 @@
 <script setup>
     import { RouterLink, useRouter  } from 'vue-router';
-    import { reactive } from 'vue';
+    import { reactive, ref } from 'vue';
     import { useVuelidate } from '@vuelidate/core';
     import { required, minLength, maxLength, email, helpers} from '@vuelidate/validators';
     import axios from 'axios';
@@ -11,6 +11,10 @@
       email: "",
       password: ""
     });
+
+    const showPassword = ref(false);
+    // Cle de traduction de l'erreur renvoyee par l'API
+    const submitError = ref('');
 
     const rules = {
         email: { 
@@ -27,6 +31,7 @@
     const v$ = useVuelidate(rules, inputs);
 
     const logInUser = async() => {
+        submitError.value = '';
         v$.value.$touch();
         if (!v$.value.$error) {
             const user = {
@@ -41,6 +46,7 @@
                 router.push({ name: 'user', params: { id: response.data.userId } });
             } catch (error) {
                 console.error("Erreur lors de l'authentication de l'utilisateur :", error.response ? error.response.data : error.message);
+                submitError.value = error.response?.status === 401 ? 'invalidCredentials' : 'signInFailed';
             }
         } else {
         }
@@ -73,7 +79,12 @@
 
                     <div class="mb-3">
                         <label for="password" class="form-label text-light fw-bolder fs-5">Mot de passe</label>
-                        <input v-model="inputs.password" type="password" class="form-control py-3" id="password" :class="{'is-invalid' : v$.password.$error}">
+                        <div class="input-group">
+                            <input v-model="inputs.password" :type="showPassword ? 'text' : 'password'" class="form-control py-3" id="password" autocomplete="current-password" :class="{'is-invalid' : v$.password.$error}">
+                            <button type="button" class="btn btn-light border" :aria-label="$t(showPassword ? 'userForm.hidePassword' : 'userForm.showPassword')" @click="showPassword = !showPassword">
+                                <i class="bi" :class="showPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         <div v-if="v$.password.$errors">
                             <p v-for="error of v$.password.$errors" :key="error.$uid" class="text-danger">
                                 {{ $t(`errorMessages.${error.$message}`) }}
@@ -83,6 +94,10 @@
 
                     <div class="my-3 d-flex justify-content-end">
                         <a href="#" class="text-primary fw-bolder fs-5">Mot de passe oublié?</a>
+                    </div>
+
+                    <div v-if="submitError" class="alert alert-danger" role="alert">
+                        {{ $t(`errorMessages.${submitError}`) }}
                     </div>
 
                     <div>
