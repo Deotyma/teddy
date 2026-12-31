@@ -66,6 +66,7 @@ describe('FormCreateAnnonce', () => {
     [404, 'Ville introuvable.'],
     [400, 'Vérifiez que tous les champs sont remplis'],
     [401, 'Votre session a expiré.'],
+    [503, 'La ville ne peut pas être vérifiée'],
     [500, "L'annonce n'a pas pu être créée."],
   ])('should show a message on error %i and allow a new try', async (status, message) => {
     axios.post.mockRejectedValueOnce({ response: { status } });
@@ -104,7 +105,7 @@ describe('FormCreateAnnonce fields', () => {
   });
 
   test('should fill in the town of a full zip code and clear it when the code changes', async () => {
-    axios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('zipCode=75') ? [paris] : [] }));
+    axios.get.mockImplementation((url, options) => Promise.resolve({ data: options?.params?.zipCode.startsWith('75') ? [paris] : [] }));
     const wrapper = await mountForm(FormCreateAnnonce);
     const city = wrapper.find('#cityCode').element;
 
@@ -117,6 +118,29 @@ describe('FormCreateAnnonce fields', () => {
     await wrapper.find('#zipCode').setValue('13');
     await flushPromises();
     expect(city.value).toBe('');
+  });
+
+  test('should let the user choose between the towns of a zip code', async () => {
+    const towns = ['Condeissiat', 'Châtillon-sur-Chalaronne', 'Chanoz-Châtenay'].map((cityCode) => ({ zipCode: '01400', cityCode }));
+    axios.get.mockImplementation((url, options) => Promise.resolve({ data: options ? towns : [] }));
+    const wrapper = await mountForm(FormCreateAnnonce);
+    const choices = () => wrapper.findAll('.locality-choices button').map((button) => button.text());
+
+    await wrapper.find('#zipCode').setValue('01400');
+    await flushPromises();
+    expect(choices()).toHaveLength(3);
+    await wrapper.find('#cityCode').setValue('chatillon');
+    expect(choices()).toEqual(['Châtillon-sur-Chalaronne (01400)']);
+    await wrapper.find('.locality-choices button').trigger('click');
+    expect(wrapper.find('#cityCode').element.value).toBe('Châtillon-sur-Chalaronne');
+    expect(choices()).toEqual([]);
+  });
+
+  test('should say when a zip code has no town', async () => {
+    const wrapper = await mountForm(FormCreateAnnonce);
+    await wrapper.find('#zipCode').setValue('99999');
+    await flushPromises();
+    expect(wrapper.find('#zipCodeHelp').text()).toBe('Aucune ville trouvée pour ce code postal.');
   });
 
   test('should let the town be typed', async () => {

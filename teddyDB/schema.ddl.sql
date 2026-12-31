@@ -12,7 +12,7 @@ CREATE TABLE t_localities (
     city_code VARCHAR(50) NOT NULL,
     longitude DECIMAL(12,9),
     latitude DECIMAL(12,9),
-    UNIQUE(zip_code, city_code, latitude, longitude)
+    UNIQUE(zip_code, city_code)
 );
 
 CREATE TABLE t_categories (

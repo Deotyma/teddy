@@ -1,7 +1,8 @@
 <script setup>
-import { ref, reactive, computed, watch } from 'vue';
+import { ref, reactive } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import axios from 'axios';
+import LocalityFields from './LocalityFields.vue';
 
 const router = useRouter();
 
@@ -37,6 +38,8 @@ const errorKey = (status) => {
             return 'signInRequired';
         case 404:
             return 'cityNotFound';
+        case 503:
+            return 'cityServiceDown';
         default:
             return 'annonceFailed';
     }
@@ -107,66 +110,6 @@ const fetchLists = async () => {
     }
 };
 
-const suggestions = ref([]);
-const selectedCity = ref('');
-const selectedZipCode = ref('');
-
-const searchZipCode = computed(() => {
-    if (inputs.zipCode === '') {
-        return [];
-    }
-
-    let matches = 0;
-
-    return suggestions.value.filter(suggestion => {
-        if (suggestion.zipCode.includes(inputs.zipCode) && matches < 10) {
-            matches++;
-            return suggestion;
-        }
-    });
-});
-
-const fetchLocationInfo = async (zipCode) => {
-    if (zipCode) {
-        try {
-            const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/search?zipCode=${zipCode}`);
-            if (zipCode !== inputs.zipCode) {
-                return; // reponse perimee : le code postal a change entre-temps
-            }
-            if (response.data && response.data.length > 0) {
-                suggestions.value = response.data;
-                // Code postal complet et une seule ville possible : on la remplit
-                const exact = response.data.filter(locality => locality.zipCode === zipCode);
-                if (exact.length === 1 && !inputs.cityCode) {
-                    selectSuggestion(exact[0]);
-                }
-            } else {
-                console.error('No locality data available');
-            }
-        } catch (error) {
-            console.error('Error fetching location info:', error);
-        }
-    }
-};
-
-const selectSuggestion = (suggestion) => {
-    inputs.zipCode = suggestion.zipCode;
-    inputs.cityCode = suggestion.cityCode;
-    selectedCity.value = suggestion.cityCode;
-    selectedZipCode.value = suggestion.zipCode;
-    suggestions.value = [];
-};
-
-watch(() => inputs.zipCode, (newZipCode) => {
-    // La ville choisie ne correspond plus au nouveau code postal
-    if (newZipCode !== selectedZipCode.value && inputs.cityCode === selectedCity.value) {
-        inputs.cityCode = '';
-    }
-    if (newZipCode) {
-        fetchLocationInfo(newZipCode);
-    }
-});
-
 fetchLists();
 </script>
 
@@ -197,22 +140,7 @@ fetchLists();
                            <input class="form-control form-control-lg" type="file" accept="image/png,image/gif,image/jpeg" id="photoLink" @change="fileSelected">
                            <div class="form-text text-light">{{ $t('formAnnonce.photoInstructions') }}</div>
                        </div>
-                       <div class="col-6 mb-3">
-                           <label for="zipCode" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.zipCode') }}</label>
-                           <input type="text" class="form-control py-3" id="zipCode" v-model.trim="inputs.zipCode"/>
-                           <ul v-if="searchZipCode.length" class="autocomplete-results">
-                               <li v-for="suggestion in searchZipCode" :key="suggestion.zipCode" @click="selectSuggestion(suggestion)">
-                                   {{ suggestion.zipCode }}
-                               </li>
-                           </ul>
-                       </div>
-                       <div class="col-6 mb-3">
-                           <label for="cityCode" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.cityCode') }}</label>
-                           <input type="text" class="form-control py-3" id="cityCode" v-model.trim="inputs.cityCode"/>
-                           <li v-for="suggestion in searchZipCode" :key="suggestion.zipCode" @click="selectSuggestion(suggestion)">
-                                {{ suggestion.cityCode }}
-                            </li>
-                       </div>
+                        <LocalityFields v-model:zipCode="inputs.zipCode" v-model:cityCode="inputs.cityCode"/>
                        <div class="col-md-6 mb-3">
                            <label for="categories" class="form-label text-light fw-bolder fs-5">Categorie</label>
                            <select v-model.number="inputs.categoriesId.id" id="categories" name="categories" class="form-select py-3">

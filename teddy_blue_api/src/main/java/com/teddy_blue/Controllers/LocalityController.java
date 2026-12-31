@@ -36,7 +36,7 @@ public class LocalityController {
 
     @GetMapping("/search")
     public List<Locality> searchLocalitiesByZipCode(@RequestParam String zipCode) {
-        return localityService.findByZipCodeContaining(zipCode);
+        return localityService.search(zipCode);
     }
 }
 

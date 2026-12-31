@@ -32,6 +32,7 @@ const messages = {
         signInFailed:'Sign in failed. Please try again later.',
         signInRequired:'Your session has expired. Please sign in again.',
         cityNotFound:'Town not found. Enter the zip code, then choose a town from the list.',
+        cityServiceDown:'The town cannot be checked right now. Please try again later.',
         annonceInvalid:'Check that every field is filled in and that the photo is a JPEG, PNG or GIF (1 MB maximum).',
         annonceFailed:'The annonce could not be created. Please try again later.',
         listsFailed:'The categories and sharing methods could not be loaded.'
@@ -40,6 +41,7 @@ const messages = {
         see: 'See'
       }, 
       formAnnonce:{
+        noCity:'No town found for this zip code.',
         signIn:'Sign in',
         retry:'Try again',
         create:'Create your annonce',

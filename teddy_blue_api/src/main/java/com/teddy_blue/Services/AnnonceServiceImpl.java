@@ -84,7 +84,7 @@ public class AnnonceServiceImpl implements AnnonceService {
         entity.setTextAnnonce(inputs.getTextAnnonce());
         
         // Set Locality
-        Locality locality = localityService.findByZipCodeAndCityCode(inputs.getZipCode(), inputs.getCityCode().toLowerCase())
+        Locality locality = localityService.findOrCreate(inputs.getZipCode(), inputs.getCityCode())
                 .orElseThrow(() -> new EntityNotFoundException("Localité introuvable pour les codes fournis."));
             entity.setLocality(locality);
 
@@ -137,7 +137,7 @@ public class AnnonceServiceImpl implements AnnonceService {
             entity.setTitle(inputs.getTitle());
             entity.setTextAnnonce(inputs.getTextAnnonce());
 	 // Set Locality
-	    Locality locality = localityService.findByZipCodeAndCityCode(inputs.getZipCode(), inputs.getCityCode())
+	    Locality locality = localityService.findOrCreate(inputs.getZipCode(), inputs.getCityCode())
 		        .orElseThrow(() -> new EntityNotFoundException("Localité introuvable pour les codes fournis."));
 		    entity.setLocality(locality);
 

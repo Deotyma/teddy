@@ -6,6 +6,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -25,6 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import com.jayway.jsonpath.JsonPath;
+import com.sun.net.httpserver.HttpServer;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 
@@ -48,13 +52,44 @@ abstract class BaseMvcTests {
 
     private static final EmbeddedPostgres POSTGRES;
 
+    /** Remplace geo.api.gouv.fr : les tests ne dependent pas d'Internet. */
+    private static final HttpServer COMMUNES;
+
     static {
 	try {
 	    UPLOADS = Files.createTempDirectory("teddy-uploads");
 	    POSTGRES = EmbeddedPostgres.start();
+	    COMMUNES = startCommunes();
 	} catch (IOException ex) {
 	    throw new UncheckedIOException(ex);
 	}
+    }
+
+    /** 38000 : une ville ; 01400 : deux villes ; 99500 : panne ; sinon aucune ville. */
+    private static HttpServer startCommunes() throws IOException {
+	HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+	server.createContext("/communes", exchange -> {
+	    String query = exchange.getRequestURI().getQuery();
+	    String body = "[]";
+	    if (query.contains("codePostal=38000")) {
+		body = """
+			[{"nom":"Grenoble","code":"38185","centre":{"type":"Point","coordinates":[5.7155,45.1842]}}]""";
+	    } else if (query.contains("codePostal=01400")) {
+		body = """
+			[{"nom":"Châtillon-sur-Chalaronne","centre":{"type":"Point","coordinates":[4.9549,46.1264]}},
+			{"nom":"L'Abergement-Clémenciat","centre":{"type":"Point","coordinates":[4.9306,46.1517]}}]""";
+	    } else if (query.contains("codePostal=94400")) {
+		body = """
+			[{"nom":"Vitry-sur-Seine","centre":{"type":"Point","coordinates":[2.3951,48.7893]}}]""";
+	    }
+	    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+	    exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+	    exchange.sendResponseHeaders(query.contains("codePostal=99500") ? 500 : 200, bytes.length);
+	    exchange.getResponseBody().write(bytes);
+	    exchange.close();
+	});
+	server.start();
+	return server;
     }
 
     @Autowired
@@ -71,6 +106,7 @@ abstract class BaseMvcTests {
 	registry.add("teddy_blue.security.jwt.secret",
 		() -> Base64.getEncoder().encodeToString(new byte[48]));
 	registry.add("teddy_blue.security.jwt.expiration", () -> "3600");
+	registry.add("teddyblue.communes.url", () -> "http://localhost:" + COMMUNES.getAddress().getPort());
 	registry.add("teddyblue.cors.enabled", () -> "true");
 	registry.add("teddyblue.cors.allowed-origins", () -> "http://localhost:5173");
 	registry.add("teddyblue.cors.allowed-methods", () -> "POST,GET,PUT,PATCH,DELETE");

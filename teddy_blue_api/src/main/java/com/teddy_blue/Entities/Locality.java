@@ -3,11 +3,12 @@ package com.teddy_blue.Entities;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "t_localities")
+@Table(name = "t_localities", uniqueConstraints = @UniqueConstraint(columnNames = { "zip_code", "city_code" }))
 public class Locality extends AbstractEntity {
 
     public Locality() {
@@ -15,12 +16,12 @@ public class Locality extends AbstractEntity {
 
     @NotNull
     @Size(max = 5)
-    @Column(name = "zip_code", nullable = false, unique = true)
+    @Column(name = "zip_code", nullable = false)
     private String zipCode;
 
     @NotNull
     @Size(max = 50)
-    @Column(name = "city_code", nullable = false, unique = true)
+    @Column(name = "city_code", nullable = false)
     private String cityCode;
     
     @Column(name = "longitude")

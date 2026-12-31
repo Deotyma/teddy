@@ -7,6 +7,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.teddy_blue.Services.CommuneDirectoryException;
 import com.teddy_blue.Services.InvalidImageException;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -28,6 +29,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidImageException.class)
     ProblemDetail invalidImage(InvalidImageException ex) {
 	return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Le fichier n'est pas une image valide.");
+    }
+
+    @ExceptionHandler(CommuneDirectoryException.class)
+    ProblemDetail directoryDown(CommuneDirectoryException ex) {
+	return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "La ville ne peut pas etre verifiee pour le moment.");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
