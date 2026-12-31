@@ -163,6 +163,10 @@ const SignUpUser = async () => {
                     <div v-if="submitError" class="alert alert-danger" role="alert">
                         {{ $t(`errorMessages.${submitError}`) }}
                     </div>
+                    <p class="text-light">
+                        En créant un compte, vous acceptez les <RouterLink to="/regles" class="text-light">règles du site</RouterLink>.
+                        La page <RouterLink to="/confidentialite" class="text-light">Confidentialité</RouterLink> explique comment vos données sont utilisées.
+                    </p>
                     <div>
                         <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">{{ $t('home.register') }}</button>
                     </div>

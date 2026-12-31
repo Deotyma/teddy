@@ -162,6 +162,11 @@ fetchLists();
                        <div v-if="submitError" class="col-12">
                            <div class="alert alert-danger" role="alert">{{ $t(`errorMessages.${submitError}`) }}</div>
                        </div>
+                       <p class="col-12 text-light">
+                           Les annonces sont réservées aux particuliers. Un professionnel qui se fait passer pour un particulier risque
+                           jusqu'à 5 ans d'emprisonnement et 750 000 € d'amende. N'écrivez ni le nom ni le diagnostic d'un enfant.
+                           <RouterLink to="/regles" class="text-light">Lire les règles du site</RouterLink>
+                       </p>
                        <button type="submit" :disabled="sending" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">Créer l'annonce</button>
                    </div>    
                </form>

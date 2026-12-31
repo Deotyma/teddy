@@ -3,6 +3,7 @@ import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 import { RouterLink, useRouter, useRoute } from 'vue-router';
 import LastestAnnonces from './LastestAnnonces.vue';
+import { reportLink } from '../legal/siteInfo';
 
 const route = useRoute();
 const router = useRouter();
@@ -13,6 +14,7 @@ const isAuthenticated = ref(false);
 const contactEmail = ref('');
 const isCreator = ref(false); // New ref to check if the logged-in user is the creator
 const userId = localStorage.getItem('userId');
+const report = reportLink(window.location.href);
 
 async function initAnnonce() {
     try {
@@ -127,6 +129,10 @@ onBeforeMount(() => {
                             </div>
                             <a v-if="contactEmail" :href="`mailto:${contactEmail}`" class="btn btn-secondary text-light">{{ contactEmail }}</a>
                             <button v-else @click="contactOwner" type="button" class="btn btn-secondary text-light contact"><i class="fas fa-envelope"></i> Contacter l'annonceur</button>
+                            <p class="mt-3 mb-0 small">
+                                <a v-if="report" :href="report">Signaler cette annonce</a>
+                                <RouterLink v-else to="/regles#signaler">Signaler cette annonce</RouterLink>
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -3,6 +3,9 @@ import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    return savedPosition || (to.hash ? { el: to.hash } : { top: 0 })
+  },
   routes: [
     {
       path: '/',
@@ -45,6 +48,21 @@ const router = createRouter({
       path: '/annonce-detail/:id',
       name: 'annonceDetail',
       component: () => import('../components/AnnonceDetail.vue')
+    },
+    {
+      path: '/mentions-legales',
+      name: 'legalNotice',
+      component: () => import('../views/LegalNotice.vue')
+    },
+    {
+      path: '/confidentialite',
+      name: 'privacy',
+      component: () => import('../views/PrivacyPolicy.vue')
+    },
+    {
+      path: '/regles',
+      name: 'rules',
+      component: () => import('../views/SiteRules.vue')
     }
 
   ]
