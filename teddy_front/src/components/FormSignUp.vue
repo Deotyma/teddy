@@ -74,7 +74,6 @@ const SignUpUser = async () => {
             console.error("Erreur lors de la création de l'utilisateur :", error.response ? error.response.data : error.message);
             submitError.value = error.response?.status === 409 ? 'accountExists' : 'signUpFailed';
         }
-    } else {
     }
 }
 

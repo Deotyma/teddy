@@ -11,6 +11,7 @@ import com.teddy_blue.dtos.AuthenticationRequest;
 import com.teddy_blue.dtos.AuthenticationResponse;
 import com.teddy_blue.dtos.RegisterRequest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -29,7 +30,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/authenticate")
-    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) {
-        return ResponseEntity.ok(authenticationService.authenticate(request));
+    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request, HttpServletRequest http) {
+        return ResponseEntity.ok(authenticationService.authenticate(request, http.getRemoteAddr()));
     }
 }

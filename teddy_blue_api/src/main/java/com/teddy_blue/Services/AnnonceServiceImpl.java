@@ -105,9 +105,9 @@ public class AnnonceServiceImpl implements AnnonceService {
         entity.setCategory(category);
 
         // En dernier : aucune photo ne reste sur le disque si l'annonce est refusee
-        MultipartFile file = inputs.getPhotoLink();
-        String baseName = UUID.randomUUID().toString();
-        entity.setPhotoLink(fileStorage.store(file, baseName));
+        if (hasPhoto(inputs.getPhotoLink())) {
+            entity.setPhotoLink(fileStorage.store(inputs.getPhotoLink(), UUID.randomUUID().toString()));
+        }
 
         annonceRepository.save(entity);
     }
@@ -154,7 +154,7 @@ public class AnnonceServiceImpl implements AnnonceService {
 	        entity.setCategory(category);
 
 	        // En dernier : l'ancienne photo est gardee si la modification est refusee
-	        if (inputs.getPhotoLink() != null) {
+	        if (hasPhoto(inputs.getPhotoLink())) {
 	            String original = entity.getPhotoLink();
 	            String baseName = UUID.randomUUID().toString();
 	            entity.setPhotoLink(fileStorage.replace(inputs.getPhotoLink(), baseName, original));
@@ -212,6 +212,11 @@ public class AnnonceServiceImpl implements AnnonceService {
     @Override
     public void deletePhotosOfUser(Long userId) {
         annonceRepository.findByUserId(userId).forEach(annonce -> fileStorage.delete(annonce.getPhotoLink()));
+    }
+
+    /** La photo est facultative : le formulaire peut ne rien envoyer. */
+    private static boolean hasPhoto(MultipartFile photo) {
+        return (photo != null) && !photo.isEmpty();
     }
 
     private static void checkOwner(Annonce annonce, Long currentUserId) {

@@ -2,6 +2,7 @@
 import { ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
 import LocalityFields from './LocalityFields.vue';
+import { imgSrc } from '../utils/imgSrc';
 
 // Extract annonce ID from URL
 const pathParts = window.location.pathname.split('/');
@@ -95,11 +96,6 @@ const fetchCategoriesAndMethods = async () => {
 // File selection handler
 const fileSelected = (event) => {
     inputs.file = event.target.files[0];
-};
-
-// Method to get the image URL
-const imgSrc = (photoLink) => {
-    return `${import.meta.env.VITE_IMG_BASE_URL}/${photoLink}`;
 };
 
 // Initialization on component mount

@@ -4,14 +4,12 @@ import { RouterLink } from 'vue-router';
 import Annonce from '../components/Annonce.vue';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
+import { imgSrc } from '../utils/imgSrc';
 
 const annonces = ref([]);
 
 function getToken() {
     return localStorage.getItem('accessToken');
-}
-function imgSrc(photoLink) {
-    return `${import.meta.env.VITE_IMG_BASE_URL}/${photoLink}`;
 }
 onMounted(async () => {
     const token = getToken();

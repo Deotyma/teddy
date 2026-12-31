@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import com.teddy_blue.Entities.Role;
 import com.teddy_blue.Entities.User;
 import com.teddy_blue.Repositories.UserRepository;
 import com.teddy_blue.config.JwtService;
+import com.teddy_blue.config.LoginAttempts;
 import com.teddy_blue.dtos.AuthenticationRequest;
 import com.teddy_blue.dtos.AuthenticationResponse;
 import com.teddy_blue.dtos.RegisterRequest;
@@ -23,13 +25,15 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final LoginAttempts loginAttempts;
     
     @Autowired
-    public AuthenticationServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, AuthenticationManager authenticationManager) {
+    public AuthenticationServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, AuthenticationManager authenticationManager, LoginAttempts loginAttempts) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
 	this.authenticationManager = authenticationManager;
+	this.loginAttempts = loginAttempts;
     }
     
     @Override
@@ -54,13 +58,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 	}
 
     @Override
-public AuthenticationResponse authenticate(AuthenticationRequest request) {
-    authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(
-            request.getEmail(),
-            request.getPassword()
-        )       
-    );
+public AuthenticationResponse authenticate(AuthenticationRequest request, String address) {
+    loginAttempts.check(request.getEmail(), address);
+    try {
+        authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
+    } catch (AuthenticationException ex) {
+        loginAttempts.failed(request.getEmail(), address);
+        throw ex;
+    }
+    loginAttempts.succeeded(request.getEmail(), address);
     User user = userRepository.findByEmail(request.getEmail())
             .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
     String jwtToken = jwtService.generateToken(user);

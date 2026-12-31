@@ -61,7 +61,8 @@ describe('FormSignIn', () => {
 
   test.each([
     ['the credentials are wrong', { response: { status: 401 } }, 'E-mail ou mot de passe incorrect.'],
-    ['the API is unreachable', new Error('Network Error'), 'La connexion a échoué.'],
+    ['the API is unreachable', new Error('Network Error'), 'Connexion impossible pour le moment.'],
+    ['there were too many attempts', { response: { status: 429 } }, 'Réessayez dans 15 minutes.'],
   ])('should stay on the form and show a message when %s', async (_, error, message) => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     axios.post.mockRejectedValueOnce(error);

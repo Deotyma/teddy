@@ -38,17 +38,16 @@
                 email: inputs.email,
                 password: inputs.password,
             };
-
             try {
                 const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/authenticate`, user);
                 localStorage.setItem('accessToken', response.data.accessToken);
                 localStorage.setItem('userId', response.data.userId);
                 router.push({ name: 'user', params: { id: response.data.userId } });
             } catch (error) {
+                const status = error.response ? error.response.status : 0;
+                submitError.value = { 401: 'badCredentials', 429: 'tooManyAttempts' }[status] || 'serverError';
                 console.error("Erreur lors de l'authentication de l'utilisateur :", error.response ? error.response.data : error.message);
-                submitError.value = error.response?.status === 401 ? 'invalidCredentials' : 'signInFailed';
             }
-        } else {
         }
     }
 
@@ -109,7 +108,7 @@
                         <p class="text-center text-light fw-bolder fs-6">Vous découvrez <span class="pacifico">Teddy Blue</span></p>
                         </div>
                     <div class="d-flex justify-content-center">
-                        <RouterLink to="register" class="text-center text-primary fw-bolder fs-6 text-decoration-none">Inscrivez Vous</RouterLink>
+                        <RouterLink to="/register" class="text-center text-primary fw-bolder fs-6 text-decoration-none">Inscrivez Vous</RouterLink>
                     </div>
                 </div>
             </div>
