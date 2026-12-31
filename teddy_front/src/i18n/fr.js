@@ -13,6 +13,8 @@ const messages = {
         email:"Email",
         password:"Mot de passe",
         repeatPassword:"Confirmer le mot de passe",
+        showPassword:"Afficher le mot de passe",
+        hidePassword:"Masquer le mot de passe",
         nickName:"Pseudonyme"
     },
     errorMessages: {
@@ -23,7 +25,9 @@ const messages = {
         hasLowercase: 'Le mot de passe doit contenir au moins une lettre minuscule.',
         hasNumber: 'Le mot de passe doit contenir au moins un chiffre.',
         hasSymbol: 'Le mot de passe doit contenir au moins un symbole.',
-        repeatPassword:'Il y a la difference entre deux mots de pass'
+        repeatPassword:'Les deux mots de passe ne sont pas identiques.',
+        accountExists:'Cet e-mail ou ce pseudonyme est déjà utilisé.',
+        signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.'
       },
       annonce:{
         see: 'Voir'

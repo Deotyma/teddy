@@ -1,16 +1,25 @@
 <script setup>
-    import { ref, reactive } from 'vue';
+    import { computed, reactive, ref } from 'vue';
+    import { useRouter } from 'vue-router';
     import { useVuelidate } from '@vuelidate/core';
     import { required, minLength, maxLength, email, sameAs, helpers} from '@vuelidate/validators';
     import axios from 'axios';
+
+const router = useRouter();
 
 const inputs= reactive({
         firstName:"",
         lastName:"",
         email:"",
         password:"",
+        repeatPassword:"",
         nickName:""
     })
+
+const showPassword = ref(false);
+const showRepeatPassword = ref(false);
+// Cle de traduction de l'erreur renvoyee par l'API
+const submitError = ref('');
 
 const rules = {
     firstName:{ 
@@ -38,15 +47,16 @@ const rules = {
         hasNumber:  helpers.withMessage('hasNumber', (value) =>/\d/.test(value)),
         hasSymbol: helpers.withMessage('hasSymbol', (value) =>/[$@$!%*?&]/.test(value))
     },
-    /* repeatPassword:{
+    repeatPassword:{
         required: helpers.withMessage('required', required),
-        sameAs: helpers.withMessage('repeatPassword', sameAs(() => inputs.value.password))
-    } */
+        sameAs: helpers.withMessage('repeatPassword', sameAs(computed(() => inputs.password)))
+    }
     };
 
 const v$ = useVuelidate(rules, inputs);
 
 const SignUpUser = async () => {
+    submitError.value = '';
     v$.value.$touch();
     if (!v$.value.$error) {
         const user = {
@@ -58,9 +68,11 @@ const SignUpUser = async () => {
         };
 
         try {
-            const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/register`, user);
+            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/register`, user);
+            router.push({ name: 'authenticate' });
         } catch (error) {
             console.error("Erreur lors de la création de l'utilisateur :", error.response ? error.response.data : error.message);
+            submitError.value = error.response?.status === 409 ? 'accountExists' : 'signUpFailed';
         }
     } else {
     }
@@ -121,22 +133,35 @@ const SignUpUser = async () => {
                     <div class="row">
                         <div class="col-12 col-md-6 mb-3">
                             <label for="password" class="form-label text-light fw-bolder fs-5">{{ $t('userForm.password') }}</label>
-                            <input v-model="inputs.password" type="password" class="form-control py-3" id="password" :class="{'is-invalid' : v$.password.$error}"/>
+                            <div class="input-group">
+                                <input v-model="inputs.password" :type="showPassword ? 'text' : 'password'" class="form-control py-3" id="password" autocomplete="new-password" :class="{'is-invalid' : v$.password.$error}"/>
+                                <button type="button" class="btn btn-light border" :aria-label="$t(showPassword ? 'userForm.hidePassword' : 'userForm.showPassword')" @click="showPassword = !showPassword">
+                                    <i class="bi" :class="showPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <div v-if="v$.password.$errors">
                                 <p v-for="error of v$.password.$errors" :key="error.$uid" class="text-danger">
                                     {{ $t(`errorMessages.${error.$message}`) }}
                                 </p>
                             </div>
                         </div>
-                      <!--  <div class="col-12 col-md-6 mb-3">
-                            <label for="repeatPassword" class="form-label text-light fw-bolder fs-5">Confirmez le mot de passe</label>
-                            <input v-model="inputs.repeatPassword" type="repeatPassword" class="form-control py-3" id="repeatPassword" :class="{'is-invalid' : v$.repeatPassword.$error}"/>
+                      <div class="col-12 col-md-6 mb-3">
+                            <label for="repeatPassword" class="form-label text-light fw-bolder fs-5">{{ $t('userForm.repeatPassword') }}</label>
+                            <div class="input-group">
+                                <input v-model="inputs.repeatPassword" :type="showRepeatPassword ? 'text' : 'password'" class="form-control py-3" id="repeatPassword" autocomplete="new-password" :class="{'is-invalid' : v$.repeatPassword.$error}"/>
+                                <button type="button" class="btn btn-light border" :aria-label="$t(showRepeatPassword ? 'userForm.hidePassword' : 'userForm.showPassword')" @click="showRepeatPassword = !showRepeatPassword">
+                                    <i class="bi" :class="showRepeatPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <div v-if="v$.repeatPassword.$errors">
                                 <p v-for="error of v$.repeatPassword.$errors" :key="error.$uid" class="text-danger">
                                     {{ $t(`errorMessages.${error.$message}`) }}
                                 </p>
                             </div>
-                        </div> -->
+                        </div>
+                    </div>
+                    <div v-if="submitError" class="alert alert-danger" role="alert">
+                        {{ $t(`errorMessages.${submitError}`) }}
                     </div>
                     <div>
                         <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">{{ $t('home.register') }}</button>

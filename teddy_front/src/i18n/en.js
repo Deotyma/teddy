@@ -13,6 +13,8 @@ const messages = {
         email:"Email",
         password:"Password",
         repeatPassword:"Repeat password",
+        showPassword:"Show password",
+        hidePassword:"Hide password",
         nickName:"Nick name"
     },
     errorMessages: {
@@ -23,7 +25,9 @@ const messages = {
         hasLowercase: 'The password must contain at least one lowercase letter.',
         hasNumber: 'The password must contain at least one number.',
         hasSymbol: 'The password must contain at least one symbol.',
-        repeatPassword:'The there is a difference between two passwords'
+        repeatPassword:'The two passwords do not match.',
+        accountExists:'This email or nick name is already in use.',
+        signUpFailed:'Registration failed. Please try again later.'
       },
       annonce:{
         see: 'See'
