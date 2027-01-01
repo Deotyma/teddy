@@ -43,10 +43,34 @@ const messages = {
       },
       skills:{
         legend:'Compétences travaillées (1 à 3)',
-        help:'Choisissez au moins une compétence, trois au maximum.',
-        filter:'Compétence travaillée',
-        all:'Toutes les compétences',
-        none:'Aucune annonce à afficher.'
+        help:'Choisissez au moins une compétence, trois au maximum.'
+      },
+      search:{
+        text:'Que cherchez-vous ?',
+        submit:'Chercher',
+        reset:'Effacer la recherche',
+        town:'Localité',
+        allTowns:'Toutes les localités',
+        method:"Type d'annonce",
+        allMethods:"Tous les types d'annonce",
+        category:"Type d'objet",
+        allCategories:"Tous les types d'objet",
+        skill:'Compétence à travailler',
+        allSkills:'Toutes les compétences',
+        found:'Aucune annonce trouvée. | 1 annonce trouvée. | {count} annonces trouvées.',
+        failed:'La recherche ne marche pas pour le moment. Réessayez plus tard.',
+        methods:{
+          looking_for:'Recherche',
+          exchange:'Échange',
+          give:'Don',
+          sell:'Vente'
+        },
+        categories:{
+          book:'Livres',
+          toy:'Jouets',
+          educational_material:'Matériel éducatif',
+          sport_material:'Matériel de sport'
+        }
       },
       formAnnonce:{
         noCity:'Aucune ville trouvée pour ce code postal.',

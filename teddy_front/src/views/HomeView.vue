@@ -1,44 +1,38 @@
 <script setup>
 import { RouterLink } from 'vue-router';
 import Annonce from '../components/Annonce.vue';
-import { ref, onMounted, watch } from 'vue';
+import SearchBar from '../components/SearchBar.vue';
+import SearchStatus from '../components/SearchStatus.vue';
+import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { imgSrc } from '../utils/imgSrc';
 
 const annonces = ref([]);
-const skills = ref([]);
-const skillId = ref(null);
 const loaded = ref(false);
+const failed = ref(false);
+let lastSearch = null;
 
-const fetchAnnonces = async () => {
-  const wanted = skillId.value;
+const fetchAnnonces = async (params = {}) => {
+  lastSearch = params;
   try {
-    const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/annonces`,
-      wanted ? { params: { skillId: wanted } } : undefined);
-    if (wanted !== skillId.value) {
-      return; // reponse perimee : le choix a change entre-temps
+    const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/annonces`, { params });
+    if (params !== lastSearch) {
+      return; // reponse perimee : une autre recherche est partie entre-temps
     }
     annonces.value = response.data;
-    loaded.value = true;
+    failed.value = false;
   } catch (error) {
     console.error('Error fetching annonces:', error);
+    if (params !== lastSearch) {
+      return;
+    }
+    annonces.value = [];
+    failed.value = true;
   }
+  loaded.value = true;
 };
 
-const fetchSkills = async () => {
-  try {
-    const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/skills`);
-    skills.value = response.data;
-  } catch (error) {
-    console.error('Error fetching skills:', error);
-  }
-};
-
-watch(skillId, fetchAnnonces);
-onMounted(() => {
-  fetchAnnonces();
-  fetchSkills();
-});
+onMounted(() => fetchAnnonces());
 </script>
 
 <template>
@@ -52,15 +46,9 @@ onMounted(() => {
         <div class="col-md-5">
             <img class="img-fluid d-flex justify-content-end px-0 mx-0" src="../assets/images/bear1.png" alt="two teddy-bears">
         </div>
+        <SearchBar class="my-4" @search="fetchAnnonces" />
         <h2 class="pacifico text-primary text-center mt-3" >{{  $t('home.new') }}</h2>
-        <div v-if="skills.length" class="col-md-6 my-3">
-          <label for="skillFilter" class="form-label">{{ $t('skills.filter') }}</label>
-          <select id="skillFilter" v-model="skillId" class="form-select py-3">
-            <option :value="null">{{ $t('skills.all') }}</option>
-            <option v-for="skill in skills" :key="skill.id" :value="skill.id">{{ skill.label }}</option>
-          </select>
-        </div>
-        <p v-if="loaded && !annonces.length" class="text-center" role="status">{{ $t('skills.none') }}</p>
+        <SearchStatus v-if="loaded" :count="annonces.length" :failed="failed" />
         <div class="row d-flex justify-content-around">
           <div class="col-md-6 d-flex justify-content-center"  v-for="annonce in annonces" :key="annonce.id" >
             <Annonce :annonceData="annonce" :imgSrc="imgSrc" />

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,7 +22,9 @@ import com.teddy_blue.Services.AnnonceService;
 import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
+import com.teddy_blue.dtos.AnnonceSearch;
 import com.teddy_blue.dtos.AnnonceUpdate;
+import com.teddy_blue.dtos.SearchCriteria;
 
 import jakarta.validation.Valid;
 
@@ -50,9 +51,15 @@ public class AnnonceController {
        
     }
 
+    /** Public, comme la liste des annonces. */
+    @GetMapping("/criteria")
+    public SearchCriteria getSearchCriteria() {
+        return annonceService.getSearchCriteria();
+    }
+
     @GetMapping
-    public ResponseEntity<Object> getAllAnnonces(@RequestParam(required = false) Long skillId) {
-        return ResponseEntity.ok(annonceService.getAllAnnonces(skillId));
+    public List<AnnonceItem> searchAnnonces(AnnonceSearch search) {
+        return annonceService.searchAnnonces(search);
     }
     
     /** Reserve aux membres : l'e-mail n'apparait plus dans les annonces publiques. */

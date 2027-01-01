@@ -21,13 +21,16 @@ import com.teddy_blue.Entities.Locality;
 import com.teddy_blue.Entities.SharingMethod;
 import com.teddy_blue.Entities.User;
 import com.teddy_blue.Repositories.AnnonceRepository;
+import com.teddy_blue.Repositories.AnnonceSpecifications;
 import com.teddy_blue.Repositories.CategoryRepository;
 import com.teddy_blue.Repositories.SharingMethodRepository;
 import com.teddy_blue.Repositories.UserRepository;
 import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
+import com.teddy_blue.dtos.AnnonceSearch;
 import com.teddy_blue.dtos.AnnonceUpdate;
+import com.teddy_blue.dtos.SearchCriteria;
 import com.teddy_blue.dtos.SkillItem;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -128,12 +131,18 @@ public class AnnonceServiceImpl implements AnnonceService {
     }
 
     @Override
-    public List<AnnonceItem> getAllAnnonces(Long skillId) {
-        List<Annonce> annonces = (skillId == null) ? annonceRepository.findAll()
-                : annonceRepository.findBySkills_Id(skillId);
-        return annonces.stream()
+    public List<AnnonceItem> searchAnnonces(AnnonceSearch search) {
+        Sort newestFirst = Sort.by(Sort.Direction.DESC, "dateAdded", "id");
+        return annonceRepository.findAll(AnnonceSpecifications.matching(search), newestFirst).stream()
             .map(this::convertToAnnonceItem)
             .collect(Collectors.toList());
+    }
+
+    @Override
+    public SearchCriteria getSearchCriteria() {
+        Sort byId = Sort.by("id");
+        return new SearchCriteria(annonceRepository.findLocalities(), categoryRepository.findAll(byId),
+                sharingMethodRepository.findAll(byId), skillService.findAll());
     }
 
     @Transactional

@@ -43,10 +43,34 @@ const messages = {
       }, 
       skills:{
         legend:'Skills practised (1 to 3)',
-        help:'Choose at least one skill, three at most.',
-        filter:'Skill practised',
-        all:'All skills',
-        none:'No annonce to show.'
+        help:'Choose at least one skill, three at most.'
+      },
+      search:{
+        text:'What are you looking for?',
+        submit:'Search',
+        reset:'Clear the search',
+        town:'Town',
+        allTowns:'All towns',
+        method:'Type of annonce',
+        allMethods:'All types of annonce',
+        category:'Type of item',
+        allCategories:'All types of item',
+        skill:'Skill to practise',
+        allSkills:'All skills',
+        found:'No annonce found. | 1 annonce found. | {count} annonces found.',
+        failed:'The search is not working right now. Try again later.',
+        methods:{
+          looking_for:'Looking for',
+          exchange:'Exchange',
+          give:'Donation',
+          sell:'Sale'
+        },
+        categories:{
+          book:'Books',
+          toy:'Toys',
+          educational_material:'Educational material',
+          sport_material:'Sports equipment'
+        }
       },
       formAnnonce:{
         noCity:'No town found for this zip code.',

@@ -6,15 +6,20 @@ import java.util.Optional;
 import com.teddy_blue.dtos.AnnonceContact;
 import com.teddy_blue.dtos.AnnonceCreate;
 import com.teddy_blue.dtos.AnnonceItem;
+import com.teddy_blue.dtos.AnnonceSearch;
 import com.teddy_blue.dtos.AnnonceUpdate;
+import com.teddy_blue.dtos.SearchCriteria;
 
 public interface AnnonceService {
     void deleteAnnonce(Long id, Long currentUserId);
     void updateAnnonce(Long id, AnnonceUpdate inputs, Long currentUserId);
     void createAnnonce(AnnonceCreate inputs, Long currentUserId);
 
-    /** Toutes les annonces, ou celles d'une competence si skillId est donne. */
-    List<AnnonceItem> getAllAnnonces(Long skillId);
+    /** Annonces qui remplissent tous les criteres donnes, les plus recentes d'abord. */
+    List<AnnonceItem> searchAnnonces(AnnonceSearch search);
+
+    /** Ce qu'on peut choisir dans la recherche ; seulement les villes qui ont une annonce. */
+    SearchCriteria getSearchCriteria();
 
     Optional<AnnonceItem> getAnnonceById(Long id);
     AnnonceContact getContact(Long id);
