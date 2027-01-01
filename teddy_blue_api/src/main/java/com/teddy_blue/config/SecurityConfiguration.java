@@ -28,7 +28,8 @@ public class SecurityConfiguration {
     
     /** Pages que tout visiteur peut lire. Toute ecriture demande un compte. */
     private static final String[] PUBLIC_GET = { "/annonces", "/annonces/lastest", "/annonces/{id}", "/localities/**", "/skills", "/" };
-    private static final String[] PUBLIC_POST = { "/auth/register", "/auth/authenticate" };
+    private static final String[] PUBLIC_POST = { "/auth/register", "/auth/authenticate", "/auth/forgot-password",
+            "/auth/reset-password" };
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final LogoutHandler logoutHandler;

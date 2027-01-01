@@ -2,8 +2,9 @@
     import { computed, reactive, ref } from 'vue';
     import { useRouter } from 'vue-router';
     import { useVuelidate } from '@vuelidate/core';
-    import { required, minLength, maxLength, email, sameAs, helpers} from '@vuelidate/validators';
+    import { required, minLength, email, sameAs, helpers} from '@vuelidate/validators';
     import axios from 'axios';
+    import { passwordRules } from '../utils/passwordRules';
 
 const router = useRouter();
 
@@ -38,15 +39,7 @@ const rules = {
         required: helpers.withMessage('required', required),  
         minLength:helpers.withMessage('minLength', minLength(1))
     },
-    password: { 
-        required: helpers.withMessage('required', required), 
-        minLength:helpers.withMessage('minLength', minLength(8)), 
-        maxLength:helpers.withMessage('maxLength', maxLength(20)),
-        hasUppercase: helpers.withMessage('hasUppercase', (value) => /[A-Z]/.test(value)),
-        hasLowercase: helpers.withMessage('hasLowercase', (value) => /[a-z]/.test(value)),
-        hasNumber:  helpers.withMessage('hasNumber', (value) =>/\d/.test(value)),
-        hasSymbol: helpers.withMessage('hasSymbol', (value) =>/[$@$!%*?&]/.test(value))
-    },
+    password: passwordRules,
     repeatPassword:{
         required: helpers.withMessage('required', required),
         sameAs: helpers.withMessage('repeatPassword', sameAs(computed(() => inputs.password)))

@@ -44,6 +44,30 @@ teddy/
 └── mockup/             → Maquettes UX/UI
 ```
 
+### E-mails (mot de passe oublié)
+
+L'API envoie un lien valable 30 minutes. Réglages à mettre dans `application-dev.properties` (ignoré par Git) ou dans les variables d'environnement du serveur, jamais dans le code :
+
+```properties
+# Adresse publique du site, utilisée dans les liens
+teddyblue.site-url=http://localhost:5173
+
+# En développement : l'e-mail s'affiche dans la console de l'API, rien n'est envoyé
+teddyblue.mail.log-only=true
+
+# En production : enlever log-only et remplir ces lignes avec les données du service d'e-mails
+#teddyblue.mail.from=
+#spring.mail.host=
+#spring.mail.port=587
+#spring.mail.username=
+#spring.mail.password=
+#spring.mail.properties.mail.smtp.auth=true
+#spring.mail.properties.mail.smtp.starttls.enable=true
+#spring.mail.properties.mail.smtp.starttls.required=true
+```
+
+Sans ces réglages, l'API démarre, mais la page « Mot de passe oublié » répond que l'envoi est impossible.
+
 ### Contexte
 
 Projet réalisé dans le cadre du titre RNCP **Concepteur Développeur d'Applications (CDA)**. Né d'une expérience professionnelle en éducation spécialisée et d'une connaissance directe des besoins des familles concernées.

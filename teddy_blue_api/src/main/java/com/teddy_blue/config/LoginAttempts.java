@@ -27,6 +27,8 @@ public class LoginAttempts {
     }
 
     private final Clock clock;
+    private final int maxPerAddress;
+    private final int maxPerEmail;
     private final Map<String, Failures> failures = new LinkedHashMap<>() {
 	private static final long serialVersionUID = 1L;
 
@@ -41,14 +43,20 @@ public class LoginAttempts {
     }
 
     LoginAttempts(Clock clock) {
+	this(clock, MAX_PER_ADDRESS, MAX_PER_EMAIL);
+    }
+
+    LoginAttempts(Clock clock, int maxPerAddress, int maxPerEmail) {
 	this.clock = clock;
+	this.maxPerAddress = maxPerAddress;
+	this.maxPerEmail = maxPerEmail;
     }
 
     /** Refuse l'essai si la limite est atteinte, meme avec le bon mot de passe. */
     public synchronized void check(String email, String address) {
 	Instant now = clock.instant();
-	Instant end = later(blockedUntil(pairKey(email, address), MAX_PER_ADDRESS, now),
-		blockedUntil(emailKey(email), MAX_PER_EMAIL, now));
+	Instant end = later(blockedUntil(pairKey(email, address), maxPerAddress, now),
+		blockedUntil(emailKey(email), maxPerEmail, now));
 	if (end != null) {
 	    throw new TooManyAttemptsException(Duration.between(now, end));
 	}
@@ -61,6 +69,12 @@ public class LoginAttempts {
 
     public synchronized void succeeded(String email, String address) {
 	failures.remove(pairKey(email, address));
+    }
+
+    /** Le mot de passe vient d'etre change : le membre peut se connecter tout de suite. */
+    public synchronized void forget(String email, String address) {
+	failures.remove(pairKey(email, address));
+	failures.remove(emailKey(email));
     }
 
     private void increment(String key) {

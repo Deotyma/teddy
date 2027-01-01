@@ -10,9 +10,11 @@ export const siteInfo = {
   hostName: '',
   hostAddress: '',
   hostPhone: '',
+  // Service qui envoie les e-mails du site (mot de passe oublié).
+  mailProvider: '',
   // Durée après laquelle un compte inactif est supprimé (la CNIL cite deux ans en exemple).
   inactiveAccountPeriod: '',
-  lastUpdate: '31 décembre 2026',
+  lastUpdate: '1er janvier 2027',
 };
 
 const labels = {
@@ -22,6 +24,7 @@ const labels = {
   hostName: 'nom de l\'hébergeur',
   hostAddress: 'adresse de l\'hébergeur',
   hostPhone: 'téléphone de l\'hébergeur',
+  mailProvider: 'nom du service d\'envoi d\'e-mails',
   inactiveAccountPeriod: 'durée d\'inactivité avant suppression',
   lastUpdate: 'date de mise à jour',
 };

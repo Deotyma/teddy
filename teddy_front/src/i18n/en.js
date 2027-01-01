@@ -17,8 +17,22 @@ const messages = {
         hidePassword:"Hide password",
         nickName:"Nick name"
     },
+    password:{
+        forgot:'Forgot your password?',
+        forgotHelp:'Enter the email of your account. You will receive a link to choose a new password.',
+        sendLink:'Send me the link',
+        sent:'If an account exists for {email}, an email is on its way.',
+        sentHelp:'The link works for 30 minutes. If you see nothing, check your spam folder.',
+        backToSignIn:'Back to sign in',
+        new:'New password',
+        rules:'8 to 20 characters, with an uppercase letter, a lowercase letter, a number and a symbol ($ {\'@\'} ! % * ? &).',
+        save:'Save the password',
+        changed:'Your password has been changed. You can sign in.',
+        askAgain:'Ask for a new link'
+    },
     errorMessages: {
         required: 'This field is required.',
+        email: 'This email address is not valid.',
         minLength: 'The password must be at least 8 characters long.',
         maxLength: 'The password cannot exceed 20 characters.',
         hasUppercase: 'The password must contain at least one uppercase letter.',
@@ -29,6 +43,9 @@ const messages = {
         tooManyAttempts: 'Too many attempts. Try again in 15 minutes.',
         serverError: 'Unable to sign in right now. Try again later.',
         repeatPassword:'The two passwords do not match.',
+        mailFailed:'The email cannot be sent right now. Try again later.',
+        linkRefused:'This link has expired or has already been used.',
+        passwordFailed:'The password could not be changed. Try again later.',
         accountExists:'This email or nick name is already in use.',
         signUpFailed:'Registration failed. Please try again later.',
         signInRequired:'Your session has expired. Please sign in again.',
