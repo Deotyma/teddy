@@ -1,148 +1,170 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
+import LocalityFields from './LocalityFields.vue';
+import SkillChoices from './SkillChoices.vue';
+import { imgSrc } from '../utils/imgSrc';
 
-// Extract user ID and annonce ID from URL
+// Extract annonce ID from URL
 const pathParts = window.location.pathname.split('/');
-const userId = pathParts[2];
-const annonceId = pathParts[4];
+const annonceId = pathParts[pathParts.length - 1];
 
-// Initialize categories, sharing methods, and form inputs
+// Reactive state for categories, sharing methods, and form inputs
 const categories = ref([]);
 const sharingMethods = ref([]);
+const skills = ref([]);
 const inputs = reactive({
     title: '',
     textAnnonce: '',
-    categoriesId: { id: null },
-    sharingMethodsId: { id: null },
-    file: null
+    zipCode: '',
+    cityCode: '',
+    categoriesId: null,
+    sharingMethodsId: null,
+    skillIds: [],
+    file: null,
+    photoLink: '' // Add this to store the current photo link
 });
 
-// Fetch existing annonce data
+const token = localStorage.getItem('accessToken');
+
+if (token) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+} else {
+    console.error('No token found');
+}
+
+const userId = localStorage.getItem('userId');
+
+// API calls for fetching data
 const fetchAnnonceData = async () => {
     try {
-        const response = await axios.get(`http://localhost:8080/annonces/${annonceId}`);
-        const data = response.data;
-        inputs.title = data.title;
-        inputs.textAnnonce = data.textAnnonce;
-        inputs.categoriesId.id = data.categoryId;
-        inputs.sharingMethodsId.id = data.sharingMethodId;
-        inputs.file = data.photoLink;
-        // Handle file if necessary
+        const annonceResponse = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/annonces/${annonceId}`);
+        const annonceData = annonceResponse.data;
+        inputs.title = annonceData.title;
+        inputs.textAnnonce = annonceData.textAnnonce;
+        inputs.categoriesId = annonceData.categoryId;
+        inputs.sharingMethodsId = annonceData.sharingMethodId;
+        inputs.skillIds = (annonceData.skills ?? []).map((skill) => skill.id);
+        inputs.photoLink = annonceData.photoLink; // Store the photo link
+
+        if (annonceData.localityId) {
+            const localityResponse = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/localities/${annonceData.localityId}`);
+            const localityData = localityResponse.data;
+            inputs.zipCode = localityData.zipCode;
+            inputs.cityCode = localityData.cityCode;
+        }
     } catch (error) {
         console.error("Error fetching annonce data:", error);
     }
 };
 
-// Function to update annonce
 const updateAnnonce = async () => {
     try {
         const formData = new FormData();
         formData.append('title', inputs.title);
         formData.append('textAnnonce', inputs.textAnnonce);
-        formData.append('categoryId', inputs.categoriesId.id);
-        formData.append('sharingMethodId', inputs.sharingMethodsId.id);
-        formData.append('userId', userId);
+        formData.append('zipCode', inputs.zipCode);
+        formData.append('cityCode', inputs.cityCode);
+        formData.append('categoryId', inputs.categoriesId);
+        formData.append('sharingMethodId', inputs.sharingMethodsId);
+        inputs.skillIds.forEach((id) => formData.append('skillIds', id));
         if (inputs.file) {
             formData.append('photoLink', inputs.file);
         }
+        formData.append('userId', userId);
 
-        const response = await axios.patch(`http://localhost:8080/annonces/update/${annonceId}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
+        const response = await axios.patch(`${import.meta.env.VITE_API_BASE_URL}/annonces/update/${annonceId}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                Authorization: `Bearer ${token}`
+            },
         });
-
-        console.log('Annonce updated:', response.data);
-        // Handle success (e.g., redirecting, showing a success message, etc.)
     } catch (error) {
-        console.error('Error updating annonce:', error);
+        console.error('Error updating annonce:', error.response ? error.response.data : error);
     }
 };
 
-// File selected handler
+// Fetch categories and sharing methods data
+const fetchCategoriesAndMethods = async () => {
+    try {
+        const [catResponse, methodResponse, skillResponse] = await Promise.all([
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/categories`),
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/sharingMethods`),
+            axios.get(`${import.meta.env.VITE_API_BASE_URL}/skills`)
+        ]);
+        categories.value = catResponse.data;
+        sharingMethods.value = methodResponse.data;
+        skills.value = skillResponse.data;
+    } catch (error) {
+        console.error("Error fetching setup data:", error);
+    }
+};
+
+// File selection handler
 const fileSelected = (event) => {
     inputs.file = event.target.files[0];
 };
 
-// Fetch categories and sharing methods
-const fetchCategories = async () => {
-    try {
-        const response = await axios.get('http://localhost:8080/categories');
-        categories.value = response.data;
-    } catch (error) {
-        console.error("Error fetching categories:", error);
-    }
-};
-
-const fetchSharingMethods = async () => {
-    try {
-        const response = await axios.get('http://localhost:8080/sharingMethods');
-        sharingMethods.value = response.data;
-    } catch (error) {
-        console.error("Error fetching sharing methods:", error);
-    }
-};
-
-// On component mount
+// Initialization on component mount
 onMounted(() => {
     fetchAnnonceData();
-    fetchCategories();
-    fetchSharingMethods();
+    fetchCategoriesAndMethods();
 });
 </script>
 
 <template>
-     <div class="container-fluid justify-content-center" style="padding: 35px;">
+    <div class="container-fluid justify-content-center" style="padding: 35px;">
         <div class="col-12 pt-4">
-            <p class="text-center w-100 fs-1">{{ $t('formAnnonce.create') }}</p>
+            <p class="text-center w-100 fs-1">Mettre à jour l'annonce</p>
         </div>
         <div class="row d-flex justify-content-around">
             <div class="bg-secondary col-sm-12 col-md-8 p-5 rounded-3">
                 <form @submit.prevent="updateAnnonce">
                     <div class="row">
+                        <!-- Form fields for annonce data -->
                         <div class="col-12 mb-3">
-                            <label for="title" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.title') }}</label>
+                            <label for="title" class="form-label text-light fw-bolder fs-5">Titre</label>
                             <input type="text" class="form-control py-3" id="title" v-model.trim="inputs.title"/>
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="textAnnonce" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.text') }}</label>
+                            <label for="textAnnonce" class="form-label text-light fw-bolder fs-5">Description</label>
                             <textarea class="form-control" id="textAnnonce" rows="3" v-model.trim="inputs.textAnnonce"></textarea>
                         </div>
-                        <div>
-                            <label for="photoLink" class="form-label text-light fw-bolder fs-5">{{ $t('formAnnonce.photo') }}</label>
+                        <div class="col-12 mb-3">
+                            <label for="photoLink" class="form-label text-light fw-bolder fs-5">Photo</label>
                             <input class="form-control form-control-lg" type="file" accept="image/png,image/gif,image/jpeg" id="photoLink" @change="fileSelected">
-                            <div class="form-text text-light">{{ $t('formAnnonce.photoInstructions') }}</div>
-                            <img :src="`/teddyblueImg/${inputs.file}`" class="img-thumbnail rounded float-start small-image" alt="Annonce image">
+                            <img :src="imgSrc(inputs.photoLink)" class="img-thumbnail rounded float-start small-image" alt="Current annonce image">
                         </div>
+                        <!-- More input fields -->
+                        <LocalityFields v-model:zipCode="inputs.zipCode" v-model:cityCode="inputs.cityCode"/>
+                        <!-- Dropdowns for categories and sharing methods -->
                         <div class="col-md-6 mb-3">
-                            <label for="categories" class="form-label text-light fw-bolder fs-5">Categorie</label>
-                            <select v-model.number="inputs.categoriesId.id" id="categories" name="categories" class="form-select py-3">
-                                <option selected disabled value="0">Categorie</option>
-                                <option v-for="category in categories" :value="category.id" :key="category.id">
-                                    {{ category.categoryName }}
-                                </option>
+                            <label for="categories" class="form-label text-light fw-bolder fs-5">Catégorie</label>
+                            <select v-model.number="inputs.categoriesId" id="categories" class="form-select py-3">
+                                <option selected disabled value="0">Choisir une catégorie</option>
+                                <option v-for="category in categories" :value="category.id" :key="category.id">{{ category.categoryName }}</option>
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="sharingMethods" class="form-label text-light fw-bolder fs-5">Sharing Methods</label>
-                            <select v-model.number="inputs.sharingMethodsId.id" id="sharingMethods" name="sharingMethods" class="form-select py-3">
-                                <option selected disabled value="0">Sharing Methods</option>
-                                <option v-for="sharingMethod in sharingMethods" :value="sharingMethod.id" :key="sharingMethod.id">
-                                    {{ sharingMethod.sharingMethodName }}
-                                </option>
+                            <label for="sharingMethods" class="form-label text-light fw-bolder fs-5">Méthode de partage</label>
+                            <select v-model.number="inputs.sharingMethodsId" id="sharingMethods" class="form-select py-3">
+                                <option selected disabled value="0">Choisir une méthode de partage</option>
+                                <option v-for="sharingMethod in sharingMethods" :value="sharingMethod.id" :key="sharingMethod.id">{{ sharingMethod.sharingMethodName }}</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">
+                        <SkillChoices :skills="skills" v-model="inputs.skillIds"/>
+                        <button type="submit" :disabled="inputs.skillIds.length === 0" class="btn search-button border-0 w-100 py-3 bg-primary text-light fw-bolder">
                             Mettre à jour l'annonce
                         </button>
-                    </div>    
+                    </div>
                 </form>
             </div>
         </div>
-     </div>
+    </div>
 </template>
 
 <style>
-    .small-image{
+.small-image {
     width: 100px;
     height: auto;
 }

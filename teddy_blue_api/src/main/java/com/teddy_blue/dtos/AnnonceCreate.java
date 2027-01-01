@@ -1,6 +1,7 @@
 package com.teddy_blue.dtos;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,7 +24,6 @@ public class AnnonceCreate {
     @Size(max = 5000)
     private String textAnnonce;
 
-    @NotNull
     @MimeType({ MediaType.IMAGE_GIF_VALUE, MediaType.IMAGE_JPEG_VALUE,
 	    MediaType.IMAGE_PNG_VALUE })
     @FileSize
@@ -32,12 +32,11 @@ public class AnnonceCreate {
     private LocalDate dateAdded;
     
     @NotNull
-    @Positive
-    private Long localityId; 
+    private String zipCode;
     
     @NotNull
-    @Positive
-    private Long userId; 
+    private String cityCode;
+    
     
     @NotNull
     @Positive
@@ -46,6 +45,10 @@ public class AnnonceCreate {
     @NotNull
     @Positive
     private Long categoryId;
+
+    @NotNull
+    @Size(min = 1, max = 3, message = "Choisissez entre 1 et 3 competences")
+    private Set<@NotNull @Positive Long> skillIds;
 
 
     public AnnonceCreate() {
@@ -68,14 +71,6 @@ public class AnnonceCreate {
         this.textAnnonce = textAnnonce;
     }
 
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 
     public Long getSharingMethodId() {
         return sharingMethodId;
@@ -109,12 +104,28 @@ public class AnnonceCreate {
         this.photoLink = photoLink;
     }
 
-    public Long getLocalityId() {
-        return localityId;
+    public Set<Long> getSkillIds() {
+        return skillIds;
     }
 
-    public void setLocalityId(Long localityId) {
-        this.localityId = localityId;
+    public void setSkillIds(Set<Long> skillIds) {
+        this.skillIds = skillIds;
+    }
+
+    public String getZipCode() {
+        return zipCode;
+    }
+
+    public void setZipCode(String zipCode) {
+        this.zipCode = zipCode;
+    }
+
+    public String getCityCode() {
+        return cityCode;
+    }
+
+    public void setCityCode(String cityCode) {
+        this.cityCode = cityCode;
     }
 }
 

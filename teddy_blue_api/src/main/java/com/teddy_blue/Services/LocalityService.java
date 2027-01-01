@@ -6,11 +6,17 @@ import java.util.Optional;
 import com.teddy_blue.Entities.Locality;
 
 public interface LocalityService {
-    Locality saveLocality(Locality locality);
 
     Optional<Locality> getLocalityById(Long id);
 
     List<Locality> getAllLocalities();
- 
-    Optional<Locality> findByZipCodeAndCityCode(String zipCode, String cityCode);
+
+    /**
+     * La ville deja enregistree, sinon une nouvelle ligne creee d'apres
+     * l'annuaire officiel. Vide si la ville n'existe pas a ce code postal.
+     */
+    Optional<Locality> findOrCreate(String zipCode, String city);
+
+    /** Villes a proposer pendant la saisie d'un code postal, complet ou non. */
+    List<Locality> search(String zipCode);
 }

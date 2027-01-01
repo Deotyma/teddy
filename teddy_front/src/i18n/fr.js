@@ -11,11 +11,11 @@ const messages = {
         firstName:"Prènom",
         lastName:"Nom",
         email:"Email",
-        password:"Mot de pass",
+        password:"Mot de passe",
         repeatPassword:"Confirmer le mot de passe",
-        address:"Adresse",
-        zipCode:"Code postal",
-        town:"Ville"
+        showPassword:"Afficher le mot de passe",
+        hidePassword:"Masquer le mot de passe",
+        nickName:"Pseudonyme"
     },
     errorMessages: {
         required: 'Ce champ est requis.',
@@ -25,17 +25,74 @@ const messages = {
         hasLowercase: 'Le mot de passe doit contenir au moins une lettre minuscule.',
         hasNumber: 'Le mot de passe doit contenir au moins un chiffre.',
         hasSymbol: 'Le mot de passe doit contenir au moins un symbole.',
+        badCredentials: 'E-mail ou mot de passe incorrect.',
+        tooManyAttempts: 'Trop d\'essais. Réessayez dans 15 minutes.',
+        serverError: 'Connexion impossible pour le moment. Réessayez plus tard.',
+        repeatPassword:'Les deux mots de passe ne sont pas identiques.',
+        accountExists:'Cet e-mail ou ce pseudonyme est déjà utilisé.',
+        signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.',
+        signInRequired:'Votre session a expiré. Veuillez vous reconnecter.',
+        cityNotFound:'Ville introuvable. Saisissez le code postal, puis choisissez une ville dans la liste.',
+        cityServiceDown:'La ville ne peut pas être vérifiée pour le moment. Veuillez réessayer plus tard.',
+        annonceInvalid:'Vérifiez que tous les champs sont remplis et que la photo est au format JPEG, PNG ou GIF (1 Mo maximum).',
+        annonceFailed:'L\'annonce n\'a pas pu être créée. Veuillez réessayer plus tard.',
+        listsFailed:'Les catégories, les méthodes de partage et les compétences n\'ont pas pu être chargées.'
       },
       annonce:{
         see: 'Voir'
       },
+      skills:{
+        legend:'Compétences travaillées (1 à 3)',
+        help:'Choisissez au moins une compétence, trois au maximum.'
+      },
+      search:{
+        text:'Que cherchez-vous ?',
+        submit:'Chercher',
+        reset:'Effacer la recherche',
+        town:'Ville ou code postal',
+        method:"Type d'annonce",
+        allMethods:"Tous les types d'annonce",
+        category:"Type d'objet",
+        allCategories:"Tous les types d'objet",
+        skill:'Compétence à travailler',
+        allSkills:'Toutes les compétences',
+        found:'Aucune annonce trouvée. | 1 annonce trouvée. | {count} annonces trouvées.',
+        failed:'La recherche ne marche pas pour le moment. Réessayez plus tard.',
+        methods:{
+          looking_for:'Recherche',
+          exchange:'Échange',
+          give:'Don',
+          sell:'Vente'
+        },
+        categories:{
+          book:'Livres',
+          toy:'Jouets',
+          educational_material:'Matériel éducatif',
+          sport_material:'Matériel de sport'
+        }
+      },
       formAnnonce:{
+        noCity:'Aucune ville trouvée pour ce code postal.',
+        signIn:'Se connecter',
+        retry:'Réessayer',
         create:'Créez votre annonce',
         title:'Titre',
         text: 'Text de l\'annonce',
         photo: 'Photo',
+        zipCode:"Code postal",
+        cityCode:"Ville",
         photoInstructions:"Le format de ficher doit avoir unde format suivant: JPEG, PNG ou GIF, et ne pas depasser 1MB."
-      }
+      },
+    user:{
+      hello:'Bienvenue',
+      info: 'Les informations personelles',
+      firstName:"Prènom",
+      lastName:"Nom",
+      email:"Email",
+      nickName:'Pseudonyme',
+      createAnnonce:'Créer une annonce'
+
+    }
 } 
 
 export default messages

@@ -1,17 +1,24 @@
 package com.teddy_blue.Entities;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+import org.hibernate.annotations.BatchSize;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "annonces")
+@Table(name = "t_annonces")
 public class Annonce  extends AbstractEntity {
     
     public Annonce() {
@@ -42,6 +49,14 @@ public class Annonce  extends AbstractEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
+
+    // BatchSize : la liste des annonces ne fait pas une requete par annonce
+    @ManyToMany
+    @JoinTable(name = "t_annonces_skills",
+	    joinColumns = @JoinColumn(name = "annonce_id"),
+	    inverseJoinColumns = @JoinColumn(name = "skill_id"))
+    @BatchSize(size = 50)
+    private Set<Skill> skills = new HashSet<>();
     
     @Column(name = "date_added", updatable = false)
     private LocalDate dateAdded;
@@ -94,6 +109,14 @@ public class Annonce  extends AbstractEntity {
         this.category = category;
     }
 
+    public Set<Skill> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(Set<Skill> skills) {
+        this.skills = skills;
+    }
+
     public LocalDate getDateAdded() {
         return dateAdded;
     }
@@ -113,6 +136,22 @@ public class Annonce  extends AbstractEntity {
 
     public void setLocality(Locality locality) {
         this.locality = locality;
+    }
+
+    @Override
+    public int hashCode() {
+	return Objects.hash(textAnnonce, title);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+	if (this == obj) {// performance
+	    return true;
+	}
+	// pattern matching
+	return obj instanceof Annonce other && Objects.equals(textAnnonce,
+			other.textAnnonce)
+			&& Objects.equals(title, other.title);
     }
     
 }

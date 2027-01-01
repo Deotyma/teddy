@@ -1,20 +1,14 @@
 package com.teddy_blue.Services;
 
-import java.util.List;
-import java.util.Optional;
-
-import com.teddy_blue.Entities.User;
+import com.teddy_blue.dtos.UserProfile;
+import com.teddy_blue.dtos.UserUpdate;
 
 public interface UserService {
-    
-    User saveUser(User user);
 
-    Optional<User> getUserById(Long id);
+    UserProfile getProfile(Long id);
 
-    List<User> getAllUsers();
+    UserProfile updateUser(Long id, UserUpdate inputs);
 
-    User updateUser(Long id, User user);
-
+    /** Supprime le compte, ses annonces et leurs photos. */
     void deleteUser(Long id);
-
 }

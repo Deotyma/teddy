@@ -1,7 +1,9 @@
 package com.teddy_blue.dtos;
 
+import java.util.Set;
+
 import org.springframework.http.MediaType;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.teddy_blue.dtos.validators.FileSize;
@@ -28,14 +30,13 @@ public class AnnonceUpdate {
         @FileSize
         private MultipartFile photoLink;
 
-        @Nullable
-        @Positive
-        private Long localityId;
+        @NotNull
+        private String zipCode;
         
         @NotNull
-        @Positive
-        private Long userId; 
-
+        private String cityCode;
+       
+        
         @Nullable
         @Positive
         private Long sharingMethodId;
@@ -43,6 +44,10 @@ public class AnnonceUpdate {
         @Nullable
         @Positive
         private Long categoryId;
+
+        @NotNull
+        @Size(min = 1, max = 3, message = "Choisissez entre 1 et 3 competences")
+        private Set<@NotNull @Positive Long> skillIds;
 
         public AnnonceUpdate() {
         }
@@ -71,14 +76,6 @@ public class AnnonceUpdate {
             this.photoLink = photoLink;
         }
 
-        public Long getUserId() {
-            return userId;
-        }
-
-        public void setUserId(Long userId) {
-            this.userId = userId;
-        }
-
         public Long getSharingMethodId() {
             return sharingMethodId;
         }
@@ -103,12 +100,28 @@ public class AnnonceUpdate {
 	    this.id = id;
 	}
 
-	public Long getLocalityId() {
-	    return localityId;
+        public Set<Long> getSkillIds() {
+            return skillIds;
+        }
+
+        public void setSkillIds(Set<Long> skillIds) {
+            this.skillIds = skillIds;
+        }
+
+	public String getZipCode() {
+	    return zipCode;
 	}
 
-	public void setLocalityId(Long localityId) {
-	    this.localityId = localityId;
+	public void setZipCode(String zipCode) {
+	    this.zipCode = zipCode;
+	}
+
+	public String getCityCode() {
+	    return cityCode;
+	}
+
+	public void setCityCode(String cityCode) {
+	    this.cityCode = cityCode;
 	}
 
 }

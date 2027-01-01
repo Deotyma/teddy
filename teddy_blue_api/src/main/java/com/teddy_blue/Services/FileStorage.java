@@ -5,9 +5,13 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -43,21 +47,47 @@ class FileStorage {
 
     String store(MultipartFile file, String baseName) {
 	String contentType = file.getContentType();
+	checkContent(file, TYPES.get(contentType));
 	String fullName = String.format("%s.%s", baseName,
 		TYPES.get(contentType));
 	Path target = uploadPath.resolve(fullName);
-	try (InputStream in = file.getInputStream()) {
-	    Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+	try {
+	    Files.write(target, PhotoCleaner.clean(file.getBytes(), TYPES.get(contentType)));
 	    return fullName;
 	} catch (IOException ex) {
 	    throw new RuntimeException(ex);
 	}
     }
 
+    /** Lit l'en-tete du fichier : il doit etre une image du format annonce. */
+    private static void checkContent(MultipartFile file, String expected) {
+	try (InputStream in = file.getInputStream();
+		ImageInputStream image = ImageIO.createImageInputStream(in)) {
+	    Iterator<ImageReader> readers = ImageIO.getImageReaders(image);
+	    if (!readers.hasNext()) {
+		throw new InvalidImageException();
+	    }
+	    ImageReader reader = readers.next();
+	    try {
+		reader.setInput(image);
+		if (!reader.getFormatName().equalsIgnoreCase(expected) || (reader.getWidth(0) <= 0)) {
+		    throw new InvalidImageException();
+		}
+	    } finally {
+		reader.dispose();
+	    }
+	} catch (IOException ex) {
+	    throw new InvalidImageException();
+	}
+    }
+
     void delete(String fullName) {
+	if (fullName == null) {
+	    return;
+	}
 	Path target = uploadPath.resolve(fullName);
 	try {
-	    Files.delete(target);
+	    Files.deleteIfExists(target);
 	} catch (IOException ex) {
 	    throw new RuntimeException(ex);
 	}

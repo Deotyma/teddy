@@ -1,51 +1,51 @@
 package com.teddy_blue.Services;
 
-import java.util.List;
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.teddy_blue.Entities.User;
-import com.teddy_blue.Repositories.LocalityRepository;
 import com.teddy_blue.Repositories.UserRepository;
+import com.teddy_blue.dtos.UserProfile;
+import com.teddy_blue.dtos.UserUpdate;
+
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
-    
+
     private final UserRepository userRepository;
+    private final AnnonceService annonceService;
 
-    public UserServiceImpl(UserRepository userRepository, LocalityRepository localityRepository) {
-        this.userRepository = userRepository;
+    public UserServiceImpl(UserRepository userRepository, AnnonceService annonceService) {
+	this.userRepository = userRepository;
+	this.annonceService = annonceService;
     }
 
     @Override
-    public User saveUser(User user) {
-        return userRepository.save(user);
+    @Transactional(readOnly = true)
+    public UserProfile getProfile(Long id) {
+	return UserProfile.of(find(id));
     }
 
     @Override
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
-    }
-
-    @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
-    }
-
-    @Override
-    public User updateUser(Long id, User userDetails) {
-        User user = userRepository.findById(id).orElseThrow();
-        user.setEmail(userDetails.getEmail());
-        user.setFirstName(userDetails.getFirstName());
-        user.setLastName(userDetails.getLastName());
-        user.setPassword(userDetails.getPassword());
-        user.setNickName(userDetails.getNickName());
-        return userRepository.save(user);
+    public UserProfile updateUser(Long id, UserUpdate inputs) {
+	User user = find(id);
+	user.setFirstName(inputs.firstName());
+	user.setLastName(inputs.lastName());
+	user.setNickName(inputs.nickName());
+	return UserProfile.of(userRepository.saveAndFlush(user));
     }
 
     @Override
     public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+	annonceService.deletePhotosOfUser(id);
+	// Les annonces partent avec le compte (ON DELETE CASCADE)
+	userRepository.deleteById(id);
+    }
+
+    private User find(Long id) {
+	return userRepository.findById(id)
+		.orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 }

@@ -1,6 +1,7 @@
 package com.teddy_blue.dtos;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class AnnonceItem {
 
@@ -11,11 +12,11 @@ public class AnnonceItem {
     private LocalDate dateAdded;
     private Long localityId;
     private Long userId;
-    private String userEmail; 
     private Long categoryId;
     private String categoryName;
     private Long sharingMethodId;
     private String sharingMethodName;
+    private List<SkillItem> skills = List.of();
 
     public AnnonceItem() {
     }
@@ -68,14 +69,6 @@ public class AnnonceItem {
         this.userId = userId;
     }
 
-    public String getUserEmail() {
-        return userEmail;
-    }
-
-    public void setUserEmail(String userEmail) {
-        this.userEmail = userEmail;
-    }
-
     public Long getCategoryId() {
         return categoryId;
     }
@@ -106,6 +99,14 @@ public class AnnonceItem {
 
     public void setSharingMethodName(String sharingMethodName) {
         this.sharingMethodName = sharingMethodName;
+    }
+
+    public List<SkillItem> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<SkillItem> skills) {
+        this.skills = skills;
     }
 
     public Long getLocalityId() {
