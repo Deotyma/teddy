@@ -64,6 +64,18 @@ class ApiSearchTests extends BaseMvcTests {
 		"localityId", town("69001") + "," + town("94000"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "lyon", "LYÔN", "ly", "69001", "69", " Lyon (69) " })
+    void placeIsATownOrAZipCode(String place) throws Exception {
+	expectTitles(containsInAnyOrder("Puzzle Mer", "Sports Equipment"), "place", place);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "Grenoble", "38000", "yon", "9001", "Lyon 75", "%", "l'ours" })
+    void unknownPlaceGivesNothingUnlessItHasNoWord(String place) throws Exception {
+	expectTitles("%".equals(place) ? hasSize(6) : empty(), "place", place);
+    }
+
     @Test
     void criteriaAddUp() throws Exception {
 	expectTitles(contains("Puzzle Forêt"), "q", "puzzle", "localityId", town("75001"), "categoryId",

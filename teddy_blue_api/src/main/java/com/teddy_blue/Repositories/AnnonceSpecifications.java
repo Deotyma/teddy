@@ -31,6 +31,9 @@ public final class AnnonceSpecifications {
 	    words(search.q()).forEach(word -> conditions.add(cb.or(
 		    contains(cb, annonce.get("title"), word),
 		    contains(cb, annonce.get("textAnnonce"), word))));
+	    placeWords(search.place()).forEach(word -> conditions.add(word.matches("\\d+")
+		    ? cb.like(annonce.get("locality").get("zipCode"), word + "%")
+		    : hasWordStartingWith(cb, annonce.get("locality").get("cityCode"), word)));
 	    if (search.localityId() != null && !search.localityId().isEmpty()) {
 		conditions.add(annonce.get("locality").get("id").in(search.localityId()));
 	    }
@@ -50,6 +53,16 @@ public final class AnnonceSpecifications {
     private static Stream<String> words(String text) {
 	return text == null ? Stream.empty()
 		: Stream.of(text.strip().split("\\s+")).filter(word -> !word.isEmpty()).limit(MAX_WORDS);
+    }
+
+    /** "Saint-Denis (93)" donne Saint, Denis et 93. */
+    private static Stream<String> placeWords(String place) {
+	return place == null ? Stream.empty() : words(place.replaceAll("[^\\p{L}\\p{M}\\p{N}]+", " "));
+    }
+
+    private static Predicate hasWordStartingWith(CriteriaBuilder cb, Expression<String> name, String word) {
+	Expression<String> spaced = cb.function("translate", String.class, name, cb.literal("-'’"), cb.literal("   "));
+	return contains(cb, cb.concat(" ", spaced), " " + word);
     }
 
     /** Ni les majuscules ni les accents ne comptent ; % et _ sont des caracteres ordinaires. */
