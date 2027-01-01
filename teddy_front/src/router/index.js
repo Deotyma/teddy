@@ -4,7 +4,7 @@ import HomeView from '../views/HomeView.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, from, savedPosition) {
-    return savedPosition || (to.hash ? { el: to.hash } : { top: 0 })
+    return savedPosition || (to.hash && to.name !== 'resetPassword' ? { el: to.hash } : { top: 0 })
   },
   routes: [
     {
@@ -26,6 +26,17 @@ const router = createRouter({
       path: '/register',
       name: 'register',
       component:()=>import ('../views/SignUp.vue')
+    },
+    {
+      path: '/mot-de-passe-oublie',
+      name: 'forgotPassword',
+      component:()=>import ('../views/ForgotPassword.vue')
+    },
+    {
+      // Adresse du lien envoyé par l'API (AccountMailer) : la changer aux deux endroits
+      path: '/nouveau-mot-de-passe',
+      name: 'resetPassword',
+      component:()=>import ('../views/ResetPassword.vue')
     },
     {
       path: '/users/:id',

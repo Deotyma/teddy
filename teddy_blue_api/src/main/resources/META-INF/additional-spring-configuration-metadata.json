@@ -33,5 +33,20 @@
     "name": "teddy_blue.security.jwt.expiration",
     "type": "java.lang.String",
     "description": "A description for 'teddy_blue.security.jwt.expiration'"
+  },
+  {
+    "name": "teddyblue.site-url",
+    "type": "java.lang.String",
+    "description": "Adresse publique du site, utilisee dans les liens envoyes par e-mail."
+  },
+  {
+    "name": "teddyblue.mail.from",
+    "type": "java.lang.String",
+    "description": "Adresse d'expediteur des e-mails du site."
+  },
+  {
+    "name": "teddyblue.mail.log-only",
+    "type": "java.lang.Boolean",
+    "description": "Developpement seulement : ecrit les e-mails dans la console au lieu de les envoyer."
   }
 ]}

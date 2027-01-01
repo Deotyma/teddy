@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.teddy_blue.Services.CommuneDirectoryException;
 import com.teddy_blue.Services.InvalidImageException;
+import com.teddy_blue.Services.InvalidResetLinkException;
+import com.teddy_blue.Services.MailNotConfiguredException;
 import com.teddy_blue.Services.UnknownSkillException;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -45,6 +47,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UnknownSkillException.class)
     ProblemDetail unknownSkill(UnknownSkillException ex) {
 	return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Une competence choisie n'existe pas.");
+    }
+
+    @ExceptionHandler(InvalidResetLinkException.class)
+    ProblemDetail invalidResetLink(InvalidResetLinkException ex) {
+	return ProblemDetail.forStatusAndDetail(HttpStatus.GONE, "Ce lien a expire ou a deja servi.");
+    }
+
+    @ExceptionHandler(MailNotConfiguredException.class)
+    ProblemDetail mailNotConfigured(MailNotConfiguredException ex) {
+	return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "L'envoi d'e-mails ne marche pas pour le moment.");
     }
 
     @ExceptionHandler(CommuneDirectoryException.class)

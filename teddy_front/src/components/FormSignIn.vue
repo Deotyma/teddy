@@ -92,7 +92,7 @@
                     </div>
 
                     <div class="my-3 d-flex justify-content-end">
-                        <a href="#" class="text-primary fw-bolder fs-5">Mot de passe oublié?</a>
+                        <RouterLink to="/mot-de-passe-oublie" class="text-primary fw-bolder fs-5">{{ $t('password.forgot') }}</RouterLink>
                     </div>
 
                     <div v-if="submitError" class="alert alert-danger" role="alert">

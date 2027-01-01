@@ -17,8 +17,22 @@ const messages = {
         hidePassword:"Masquer le mot de passe",
         nickName:"Pseudonyme"
     },
+    password:{
+        forgot:'Mot de passe oublié ?',
+        forgotHelp:'Indiquez l\'e-mail de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.',
+        sendLink:'Recevoir le lien',
+        sent:'Si un compte existe avec l\'adresse {email}, un e-mail vient de partir.',
+        sentHelp:'Le lien marche pendant 30 minutes. Si vous ne voyez rien, regardez dans les courriers indésirables.',
+        backToSignIn:'Revenir à la connexion',
+        new:'Nouveau mot de passe',
+        rules:'De 8 à 20 caractères, avec une majuscule, une minuscule, un chiffre et un symbole ($ {\'@\'} ! % * ? &).',
+        save:'Enregistrer le mot de passe',
+        changed:'Votre mot de passe est changé. Vous pouvez vous connecter.',
+        askAgain:'Demander un nouveau lien'
+    },
     errorMessages: {
         required: 'Ce champ est requis.',
+        email: 'L\'adresse e-mail n\'est pas valide.',
         minLength: 'Le mot de passe doit contenir au moins 8 caractères.',
         maxLength: 'Le mot de passe ne peut pas dépasser 20 caractères.',
         hasUppercase: 'Le mot de passe doit contenir au moins une lettre majuscule.',
@@ -29,6 +43,9 @@ const messages = {
         tooManyAttempts: 'Trop d\'essais. Réessayez dans 15 minutes.',
         serverError: 'Connexion impossible pour le moment. Réessayez plus tard.',
         repeatPassword:'Les deux mots de passe ne sont pas identiques.',
+        mailFailed:'L\'e-mail ne peut pas partir pour le moment. Réessayez plus tard.',
+        linkRefused:'Ce lien a expiré ou a déjà servi.',
+        passwordFailed:'Le mot de passe n\'a pas pu être changé. Réessayez plus tard.',
         accountExists:'Cet e-mail ou ce pseudonyme est déjà utilisé.',
         signUpFailed:'L\'inscription a échoué. Veuillez réessayer plus tard.',
         signInRequired:'Votre session a expiré. Veuillez vous reconnecter.',

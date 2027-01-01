@@ -22,7 +22,7 @@ import { show } from '../legal/siteInfo';
         <tbody>
           <tr>
             <td>Prénom, nom, pseudonyme, e-mail et mot de passe (enregistré sous forme chiffrée, illisible)</td>
-            <td>Créer votre compte et vous connecter</td>
+            <td>Créer votre compte, vous connecter, et vous envoyer un lien si vous oubliez votre mot de passe</td>
             <td>Fonctionnement du service que vous demandez (contrat)</td>
           </tr>
           <tr>
@@ -62,6 +62,7 @@ import { show } from '../legal/siteInfo';
       <li><strong>Les membres connectés</strong> peuvent afficher votre e-mail depuis une de vos annonces, pour vous contacter.</li>
       <li><strong>Vous seul·e</strong>, avec la personne qui administre le site, avez accès à votre nom et à votre profil.</li>
       <li><strong>L'hébergeur</strong>, {{ show('hostName') }}, stocke les données pour le compte du site.</li>
+      <li><strong>Le service d'envoi d'e-mails</strong>, {{ show('mailProvider') }}, reçoit votre e-mail et votre prénom quand le site vous écrit au sujet de votre mot de passe.</li>
     </ul>
 
     <h2>Services extérieurs</h2>
