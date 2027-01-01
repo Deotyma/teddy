@@ -2,6 +2,8 @@
 const config = {
   clearMocks: true,
   collectCoverage: true,
+  // Le moteur par defaut (babel) ne charge pas les pages .vue qui importent une image
+  coverageProvider: 'v8',
   coverageDirectory: "coverage",
   testEnvironment: "jest-environment-jsdom",
   transform: {
