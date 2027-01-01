@@ -52,14 +52,13 @@ test('the choices are in French', async () => {
 test('only the chosen criteria are sent, then cleared', async () => {
   const wrapper = await mountPage(SearchBar);
   await submit(wrapper);
-  await wrapper.find('input').setValue('  puzzle ');
   await wrapper.find('#searchTown').setValue('Paris (75)');
   await wrapper.find('#searchSkill').setValue(5);
   expect(wrapper.emitted('search')).toHaveLength(1); // rien ne part avant "Chercher"
   await submit(wrapper);
   await wrapper.find('button[type="button"]').trigger('click');
-  expect(wrapper.emitted('search')).toEqual([[{}], [{ q: 'puzzle', localityId: '1,2', skillId: 5 }], [{}]]);
-  expect(wrapper.find('input').element.value).toBe('');
+  expect(wrapper.emitted('search')).toEqual([[{}], [{ localityId: '1,2', skillId: 5 }], [{}]]);
+  expect(wrapper.find('#searchTown').element.value).toBe('');
 });
 
 test('towns with the same name stay apart', () => {
@@ -120,14 +119,14 @@ test('the home page shows the results, then everything again', async () => {
   expect(wrapper.text()).toContain('Ballon');
 });
 
-test('the annonces and the text search still work without the lists', async () => {
+test('the annonces and the town search still work without the lists', async () => {
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
   const get = axios.get.getMockImplementation();
   axios.get.mockImplementation((url, config) => (url.endsWith('/criteria') ? Promise.reject(new Error('Network Error')) : get(url, config)));
   const wrapper = await mountPage(HomeView);
   expect(wrapper.text()).toContain('Ballon');
   expect(wrapper.find('select').exists()).toBe(false);
-  await wrapper.find('input').setValue('perles');
+  await wrapper.find('#searchTown').setValue('paris');
   await submit(wrapper);
   expect(wrapper.text()).not.toContain('Ballon');
   log.mockRestore();

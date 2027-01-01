@@ -46,7 +46,6 @@ const messages = {
         help:'Choisissez au moins une compétence, trois au maximum.'
       },
       search:{
-        text:'Que cherchez-vous ?',
         submit:'Chercher',
         reset:'Effacer la recherche',
         town:'Ville ou code postal',

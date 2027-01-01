@@ -46,7 +46,6 @@ const messages = {
         help:'Choose at least one skill, three at most.'
       },
       search:{
-        text:'What are you looking for?',
         submit:'Search',
         reset:'Clear the search',
         town:'Town or zip code',
